@@ -57,8 +57,12 @@ root.setAttribute('zen-sidebar-expanded','true');
 parent.clientWidth=310;
 parent.clientLeft=0;
 parent.getBoundingClientRect=()=>({left:5,width:310});
-let cellHeight=42;
-const essentials={querySelectorAll:()=>[7,162].map(x=>({getBoundingClientRect:()=>({left:x,right:x+146,top:4,width:146,height:cellHeight})}))};
+let cellHeight=42,hoverScale=1;
+const essentials={querySelectorAll:()=>[7,162].map(x=>{
+  const scale=x===7?hoverScale:1;
+  return {scale,getBoundingClientRect:()=>({left:x-73*(scale-1),right:x+146+73*(scale-1),
+    top:4-cellHeight*(scale-1)/2,width:146*scale,height:cellHeight*scale})};
+})};
 const folders=parent.children;
 for(let i=0;i<4;i++){
   const f=new Element('zen-folder');f.label='Design';f.parentElement=parent;
@@ -74,7 +78,7 @@ window.gBrowserInit={delayedStartupFinished:false};
 window.matchMedia=()=>new Element('query');
 const env={window,document:{readyState:"loading",documentElement:root,getElementById:()=>parent,querySelectorAll:s=>s.includes("zen-folder")?folders:s.startsWith(".zen-essentials-container")?[essentials]:[],
  createElementNS:()=>({getContext:()=>({measureText:t=>({width:t.length*7})})})},
- getComputedStyle:()=>({paddingLeft:'0',paddingRight:'0',fontFamily:'sans-serif',getPropertyValue:()=>''}),
+ getComputedStyle:el=>({scale:el?.scale,paddingLeft:'0',paddingRight:'0',fontFamily:'sans-serif',getPropertyValue:()=>''}),
  Services:{prefs:{addObserver:(k,fn)=>change=fn,removeObserver(){},getPrefType:()=>0,
  getBoolPref:(k,d)=>overrides[k]??d,getStringPref:(k,d)=>overrides[k]??d}},
  ResizeObserver:class{observe(){}unobserve(){}disconnect(){}},
@@ -108,6 +112,11 @@ assert.equal(style(0,'h'),'42px');
 assert.equal(style(0,'w'),'146px');
 assert.equal(style(1,'x'),'155px');
 assert.equal(style(1,'reserve'),'51px');
+for(hoverScale of [1.017,1.03,1.005,1]){
+  window.emit('resize');tick();
+  for(const [i,key,value] of [[0,'h',42],[0,'w',146],[1,'x',155],[1,'reserve',51]])
+    assert.ok(Math.abs(parseFloat(style(i,key))-value)<.001);
+}
 cellHeight=38;window.emit('resize');tick();assert.equal(style(0,'h'),'38px');
 cellHeight=42;window.emit('resize');tick();
 folders[0].label='A deliberately long folder name that cannot fit';
@@ -160,3 +169,7 @@ assert.match(group,/align-content: center !important/);
 assert.match(group,/align-items: center !important/);
 assert.match(group,/place-self: center !important/);
 assert.match(group,/grid-template-rows: var\(--zfm-icon\) !important/);
+
+assert.equal((css.match(/%3Ccircle /g)||[]).length,3);
+assert.equal((css.match(/mask: var\(--zfm-rings\)/g)||[]).length,2);
+console.log('Passed: stable grid during hover and shared three-ring logo.');

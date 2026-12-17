@@ -275,7 +275,15 @@
     let best=null;
     for(const section of document.querySelectorAll('.zen-essentials-container')) {
       const cells=Array.from(section.querySelectorAll('.tabbrowser-tab[zen-essential] > .tab-stack > .tab-background'))
-        .map(el=>({el,rect:el.getBoundingClientRect()})).filter(({rect})=>rect.width>0 && rect.height>0);
+        .map(el=>{
+          // Undo the interpolated center scale, including during hover exit.
+          const r=el.getBoundingClientRect();
+          const s=parseFloat(getComputedStyle(el).scale);
+          if(!(s>1)) return {el,rect:r};
+          const width=r.width/s,height=r.height/s;
+          const left=r.left+(r.width-width)/2;
+          return {el,rect:{left,right:left+width,top:r.top+(r.height-height)/2,width,height}};
+        }).filter(({rect})=>rect.width>0 && rect.height>0);
       const rects=cells.map(cell=>cell.rect);
       if(!rects.length) continue;
       const left=Math.min(...rects.map(r=>r.left));

@@ -126,23 +126,48 @@
 :root[zfm-motion~="pinned"]:not([zfm-drag]) .tabbrowser-tab[pinned]:not([zen-essential],[closing]):hover > .tab-stack { scale: var(--zfm-tabZoom) !important; }
 :root[zfm-motion~="pinned"]:not([zfm-drag])[zfm-motion~="press"] .tabbrowser-tab[pinned]:not([zen-essential],[closing]):active > .tab-stack { scale: var(--zfm-pressed) !important; }
 
-:root[zfm-motion~="essentials"]:not([zfm-drag]) .tabbrowser-tab[zen-essential] .tab-icon-stack {
-  transition: scale var(--zfm-speed) var(--zfm-curve), translate var(--zfm-speed) var(--zfm-curve), rotate var(--zfm-speed) var(--zfm-curve) !important;
+/* Keep the hit targets stationary. Only the Essential surface scales. */
+:root#main-window[zfm-motion]:not([zfm-drag]) {
+  --zfm-glide: calc(var(--zfm-speed) * 1.35) cubic-bezier(.22,.68,.24,1);
+  --zfm-tile-scale: min(1.04,var(--zfm-tabZoom));
+  &[zfm-motion~="essentials"] .tabbrowser-tab[zen-essential]:not([closing]) {
+    & > .tab-stack > .tab-background {
+      transform-origin: center !important;
+      transition: scale var(--zfm-glide), background-color var(--zfm-glide), box-shadow var(--zfm-glide) !important;
+    }
+    &:hover > .tab-stack > .tab-background { scale: var(--zfm-tile-scale) !important; }
+    & .tab-icon-stack { transition: scale var(--zfm-glide) !important; }
+    & .tab-icon-image { transition: filter var(--zfm-glide), opacity var(--zfm-glide) !important; }
+    &:not(:hover,[visuallyselected],[selected]) .tab-icon-image[src] {
+      filter: grayscale(1) !important;
+      opacity: .62 !important;
+    }
+    &:hover .tab-icon-stack { scale: var(--zfm-zoom) !important; }
+    &:hover .tab-icon-image[src] { filter: grayscale(0) !important; opacity: 1 !important; }
+  }
+  &[zfm-motion~="folders"] #tabbrowser-tabs zen-folder > .tab-group-label-container {
+    transition: scale var(--zfm-glide), box-shadow var(--zfm-glide), background-color var(--zfm-glide) !important;
+    & .tab-group-folder-icon { transition: scale var(--zfm-glide), opacity var(--zfm-glide), filter var(--zfm-glide) !important; }
+    &:hover .tab-group-folder-icon { scale: var(--zfm-zoom) !important; }
+  }
+  &[zfm-motion~="folders"] #tabbrowser-tabs zen-folder[collapsed] > .tab-group-label-container {
+    &:not(:hover) .tab-group-folder-icon { filter: grayscale(.85) !important; opacity: .72 !important; }
+    &:hover .tab-group-folder-icon { filter: grayscale(0) !important; opacity: 1 !important; }
+  }
+  &[zfm-motion~="folders"] #tabbrowser-tabs zen-folder[zfm-tile][collapsed] > .tab-group-label-container:hover {
+    scale: var(--zfm-tile-scale) !important;
+  }
+  &[zfm-motion~="essentials"][zfm-motion~="press"] .tabbrowser-tab[zen-essential]:not([closing]):active .tab-icon-stack,
+  &[zfm-motion~="folders"][zfm-motion~="press"] #tabbrowser-tabs zen-folder > .tab-group-label-container:active .tab-group-folder-icon {
+    scale: var(--zfm-pressed) !important;
+  }
 }
-:root[zfm-motion~="essentials"]:not([zfm-drag]) .tabbrowser-tab[zen-essential]:hover .tab-icon-stack { scale: var(--zfm-zoom) !important; }
-:root[zfm-motion~="essentials"]:not([zfm-drag])[zfm-motion~="press"] .tabbrowser-tab[zen-essential]:active .tab-icon-stack { scale: var(--zfm-pressed) !important; }
 
 :root[zfm-motion~="tools"]:not([zfm-drag]) #navigator-toolbox toolbarbutton:not([disabled],#back-button,#forward-button,#reload-button,#PanelUI-menu-button,.tab-close-button,.titlebar-button) > .toolbarbutton-icon {
   transition: scale var(--zfm-speed) var(--zfm-curve), translate var(--zfm-speed) var(--zfm-curve), rotate var(--zfm-speed) var(--zfm-curve) !important;
 }
 :root[zfm-motion~="tools"]:not([zfm-drag]) #navigator-toolbox toolbarbutton:not([disabled],#back-button,#forward-button,#reload-button,#PanelUI-menu-button,.tab-close-button,.titlebar-button):hover > .toolbarbutton-icon { scale: var(--zfm-zoom) !important; }
 :root[zfm-motion~="tools"]:not([zfm-drag])[zfm-motion~="press"] #navigator-toolbox toolbarbutton:not([disabled],#back-button,#forward-button,#reload-button,#PanelUI-menu-button,.tab-close-button,.titlebar-button):active > .toolbarbutton-icon { scale: var(--zfm-pressed) !important; }
-
-:root[zfm-motion~="folders"]:not([zfm-drag]) zen-folder > .tab-group-label-container .tab-group-folder-icon {
-  transition: scale var(--zfm-speed) var(--zfm-curve), translate var(--zfm-speed) var(--zfm-curve), rotate var(--zfm-speed) var(--zfm-curve) !important;
-}
-:root[zfm-motion~="folders"]:not([zfm-drag]) zen-folder > .tab-group-label-container:hover .tab-group-folder-icon { scale: var(--zfm-zoom) !important; }
-:root[zfm-motion~="folders"]:not([zfm-drag])[zfm-motion~="press"] zen-folder > .tab-group-label-container:active .tab-group-folder-icon { scale: var(--zfm-pressed) !important; }
 
 :root[zfm-motion~="spaces"]:not([zfm-drag]) :is(.zen-workspace-icon,.zen-workspace-button,.zen-workspace-indicator-icon) {
   transition: scale var(--zfm-speed) var(--zfm-curve), translate var(--zfm-speed) var(--zfm-curve), rotate var(--zfm-speed) var(--zfm-curve) !important;
@@ -159,6 +184,7 @@
 
 /* Essentials surface and folder appearance. Preserve custom images. */
 :root#main-window[zfm-options] {
+  --zfm-rings: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 554 554' fill='none' stroke='black'%3E%3Ccircle cx='277' cy='277' r='252' stroke-width='50'/%3E%3Ccircle cx='277' cy='277' r='167' stroke-width='36'/%3E%3Ccircle cx='277' cy='277' r='96' stroke-width='21'/%3E%3C/svg%3E");
   --zfm-surface: var(--zia-essential-bg,light-dark(rgb(255 255 255 / .50),rgb(255 255 255 / .13)));
   --zfm-mono: var(--zia-sidebar-ink,light-dark(#18181a,#fafafa));
 }
@@ -253,10 +279,12 @@
   scale:var(--zfm-pressed) !important;
 }
 :root#main-window[zfm-options~="buttonLogo"] #PanelUI-menu-button .toolbarbutton-icon {
-  list-style-image:url("chrome://branding/content/icon48.png") !important;
-  filter:grayscale(1) !important;
-  mask:none !important;
-  background:transparent !important;
+  list-style-image: none !important;
+  width: 16px !important;
+  height: 16px !important;
+  filter: none !important;
+  mask: var(--zfm-rings) center / contain no-repeat !important;
+  background: var(--zfm-mono) !important;
 }
 :root#main-window[zfm-options~="menuLogo"] #appMenu-mainView > .panel-subview-body::before {
   content:"" !important;
@@ -264,8 +292,8 @@
   flex:none !important;
   height:32px !important;
   margin:8px 0 !important;
-  background:center / 28px no-repeat url("chrome://branding/content/icon48.png") !important;
-  filter:grayscale(1) !important;
+  background: var(--zfm-mono) !important;
+  mask: var(--zfm-rings) center / 28px 28px no-repeat !important;
   pointer-events:none !important;
 }
 @-moz-document url("chrome://browser/content/browser.xhtml") {

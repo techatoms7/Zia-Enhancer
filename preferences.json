@@ -19,14 +19,14 @@
   },
   {
     "type": "checkbox",
-    "label": "Show grayscale Zen logo inside the application menu",
+    "label": "Show three-ring Zen logo inside the application menu",
     "property": "zfm.menuLogo",
     "defaultValue": false,
     "restart": false
   },
   {
     "type": "checkbox",
-    "label": "Replace the three dots with the grayscale Zen logo",
+    "label": "Replace the three dots with the three-ring Zen logo",
     "property": "zfm.buttonLogo",
     "defaultValue": false,
     "restart": false
@@ -230,7 +230,7 @@
   },
   {
     "type": "checkbox",
-    "label": "Essentials icon zoom",
+    "label": "Essentials tile hover and icon color fade",
     "property": "zfm.essentials",
     "defaultValue": true,
     "restart": false
@@ -251,7 +251,7 @@
   },
   {
     "type": "checkbox",
-    "label": "Folder icon hover",
+    "label": "Folder hover and icon color fade",
     "property": "zfm.folders",
     "defaultValue": true,
     "restart": false
@@ -300,7 +300,7 @@
   },
   {
     "type": "string",
-    "label": "Tab hover size in % (100–110)",
+    "label": "Tab and tile hover size (tiles capped at 104%) in % (100–110)",
     "property": "zfm.tabZoom",
     "defaultValue": "103",
     "restart": false

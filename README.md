@@ -1,6 +1,8 @@
 # Zia Enhancer
 
-Version **0.2.4** for [Zen Browser](https://zen-browser.app/) and [Zia](https://github.com/z1n-k/zia). Previously called Zen Fluid Motion. The repository has been renamed. The Sine mod ID and existing preference names stay the same for upgrades.
+Version **0.2.5** for [Zen Browser](https://zen-browser.app/) and [Zia](https://github.com/z1n-k/zia). Previously called Zen Fluid Motion. The repository has been renamed. The Sine mod ID and existing preference names stay the same for upgrades.
+
+Essentials and collapsed grid folders grow gently on hover and their icons fade into color. Selected Essentials and open folders retain their color. The open folder stays attached to its panel. The two hover switches are independent. Tab hover size controls tile growth (103% by default, capped at 104%). Icon hover size controls the icon separately. Tile transitions take 1.35 times the motion duration (270 ms by default) with no spring overshoot.
 
 ![Zia Enhancer folder illustration](preview.svg)
 
@@ -23,7 +25,7 @@ The script waits for the browser window and the tab strip before starting, ignor
 | --- | --- | --- |
 | Arc-style buttons | On | Zen's built-in arrows and reload glyph replace Zia's custom navigation layers. The stop action remains native. |
 | Menu animation | On | Scale to 115% on hover. |
-| Grayscale Zen logo | Off | Two switches let you show the logo inside the menu, on the button, or both. Enable the menu in Zia first. |
+| Three-ring Zen logo | Off | Two switches let you show the logo inside the menu, on the button, or both. Enable the menu in Zia first. |
 | Navigation left, menu right | Off | Applies only to single-toolbar mode with the sidebar on the right. |
 | Compact captions | Off | Windows main window, outside compact mode. Uses 20 px controls and 12 px glyphs. |
 | Arc sidebar tint | Off | 25% tint outside compact and private modes. Zen shares this surface with the page margins. |
