@@ -1,10 +1,10 @@
 # Zia Enhancer
 
-Version **0.2.2** for [Zen Browser](https://zen-browser.app/) and [Zia](https://github.com/z1n-k/zia). Previously called Zen Fluid Motion. The repository, mod ID and existing preference names stay the same for upgrades.
+Version **0.2.3** for [Zen Browser](https://zen-browser.app/) and [Zia](https://github.com/z1n-k/zia). Previously called Zen Fluid Motion. The repository, mod ID and existing preference names stay the same for upgrades.
 
 ![Zia Enhancer folder illustration](preview.svg)
 
-**Match Essentials dimensions and spacing** is on by default. The grid uses visible Essentials to set its columns, height, gaps and corner radius. A short final row keeps the same tile width. With only one visible Essential the grid matches its height and uses adaptive columns. Without Essentials it uses the Zia height or 41 px. Folder icons, names and chevrons align as a group. Adjust the space below neighboring tiles from 0 to 16 px without breaking the connection to the open folder.
+**Match Essentials dimensions and spacing** is on by default. The grid uses visible Essentials to set its columns, height, gaps and corner radius. A short final row keeps the same tile width. With only one visible Essential the grid matches its height and uses adaptive columns. Without Essentials it uses the Zia height or 41 px. The icon and name are centered together, with a separate chevron pinned to the right. Longer names use spare space on the left before truncating. On hover the optional close button takes the chevron’s place. Adjust the space below neighboring tiles from 0 to 16 px without breaking the connection to the open folder.
 
 ## Install or update
 
@@ -32,7 +32,7 @@ Navigation uses the active motion values from [Arc 2.0](https://github.com/Yashj
 
 ## Fluid Grid Folders
 
-Adjacent top-level folders in an expanded sidebar form balanced rows. One folder, a nested folder, or a run too narrow for two tiles keeps Zen's layout. Labels move under the icons when they no longer fit on one line. Native tab and folder nodes remain in place.
+Adjacent top-level folders in an expanded sidebar form balanced rows. One folder, a nested folder, or a run too narrow for two tiles keeps Zen's layout. On tiles narrower than 90 px, labels can stack under icons. You can also force stacked labels. Native tab and folder nodes remain in place.
 
 Opening a folder unfolds a connected full-width panel. Only one folder per row can be expanded. When rows merge the extra folders collapse. A collapsed grid folder hides its contents, including the active-tab preview. Disable **Fluid Grid Folders** to restore native layout.
 

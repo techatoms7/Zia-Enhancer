@@ -157,6 +157,7 @@
     set(root,'navTime',c.navTime+'ms');
     set(root,'menuSize',c.menuSize/100);
     c.quiet=c.reduce && reduced.matches;
+    set(root,'arrow-time',c.quiet?'0ms':'180ms');
     root.setAttribute('zfm-motion', c.motion&&!c.quiet ?
       ['tabs','pinned','essentials','tools','navigation','folders','spaces','buttons','press','menuMotion'].filter(k=>c[k]).join(' '):'');
     for(const k of ['zoom','tabZoom','pressed','closeZoom']) set(root,k,c[k]/100);
@@ -329,7 +330,7 @@
           const h=match?metrics.height:c.matchEssentials?parseFloat(cs.getPropertyValue('--zia-essential-height'))||41:c.height;
           const maxIcon=Math.max(10,Math.min(c.icon,h-4,tile-8));
           ctx.font='12px '+getComputedStyle(header(items[0])).fontFamily;
-          const stack=c.labels && h>=34 && (c.stack || items.some(f=>
+          const stack=c.labels && h>=34 && (c.stack || tile<90 && items.some(f=>
             ctx.measureText(String(f.label||f.getAttribute('label')||'')).width+maxIcon+30>tile));
           const icon=stack?Math.min(maxIcon,h-20):maxIcon;
           out.push({items,w,offset,gap,tile,h,spacing,rowGap,radius,icon,mode:!c.labels?'icons':stack?'stack':'inline'});
