@@ -5,7 +5,10 @@
   position: relative !important;
   box-sizing: border-box !important;
   flex: none !important;
-  width: 100% !important;
+  align-self: flex-start !important;
+  left: var(--zfm-offset) !important;
+  width: var(--zfm-row-width) !important;
+  max-width: none !important;
   min-width: 0 !important;
   height: var(--zfm-reserve, 0px) !important;
   min-height: 0 !important;
@@ -86,7 +89,7 @@
   &[zfm-tile="icons"] > .tab-group-label-container > :is(label,.tab-group-label) { display: none !important; }
   & > .tab-group-container {
     position: absolute !important;
-    inset: var(--zfm-h) 0 auto !important;
+    inset: var(--zfm-panel-top,var(--zfm-h)) 0 auto !important;
     width: 100% !important;
     box-sizing: border-box !important;
     padding: 5px !important;
@@ -367,4 +370,76 @@
   :root[zfm-options~="sidebar"]:not([zen-compact-mode="true"]):not([privatebrowsingmode="temporary"]) #navigator-toolbox :is(#zen-toolbar-background, .zen-toolbar-background)::after {
     background-color: transparent !important;
   }
+}
+
+/* Override Zia's auto end margin, including its light-space and hover
+   selectors. Reserve the chevron's width inside the centered label. */
+:root#main-window #tabbrowser-tabs#tabbrowser-tabs zen-folder[zfm-tile] > .tab-group-label-container {
+  justify-content: center !important;
+  align-items: center !important;
+  padding-inline: 4px !important;
+  & > label.tab-group-label {
+    flex: 0 1 auto !important;
+    width: max-content !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    margin-inline: 0 !important;
+    padding-inline: 0 16px !important;
+    position: relative !important;
+    text-align: center !important;
+    align-self: center !important;
+    &::after {
+      top: 50% !important;
+      translate: 0 -50% !important;
+      inset-inline-end: 0 !important;
+      width: 14px !important;
+      height: 14px !important;
+    }
+  }
+  & > .tab-group-folder-icon {
+    margin-inline: 0 !important;
+    translate: none !important;
+    align-self: center !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+}
+@media not -moz-pref("zia.folders.zia-look") {
+  :root#main-window #tabbrowser-tabs#tabbrowser-tabs zen-folder[zfm-tile] > .tab-group-label-container > label.tab-group-label {
+    padding-inline-end: 0 !important;
+  }
+}
+:root#main-window[zfm-options~="neutralLabels"] #tabbrowser-tabs#tabbrowser-tabs zen-folder > .tab-group-label-container > label.tab-group-label {
+  color: var(--zfm-mono) !important;
+  -webkit-text-fill-color: var(--zfm-mono) !important;
+  &::after { stroke: var(--zfm-mono) !important; }
+}
+/* A custom Zen symbol is an SVG image, not the glass folder's front.
+   Draw its alpha silhouette in the current swatch. Clip the original outside
+   the icon box so no URL extraction or icon source mutation is necessary. */
+:root#main-window[zfm-options] #tabbrowser-tabs zen-folder:not([zia-icon-on-folder]) > .tab-group-label-container > .tab-group-folder-icon:has(> svg .icon image[href]:not([href=""])) {
+  overflow: hidden !important;
+  mask: none !important;
+  background: none !important;
+  & > svg {
+    translate: -64px 0 !important;
+    scale: 1 !important;
+    filter: drop-shadow(64px 0 0 var(--zfm-icon-color)) !important;
+    flex-shrink: 0 !important;
+    & :is(.front,.back,.dots) { display:none !important; }
+    & .icon { opacity:1 !important; transform:none !important; }
+    & .icon image { transform:translate(5.91px,5.91px) scale(1.38) !important; }
+  }
+}
+:root#main-window[zfm-options~="colorIcons"] #tabbrowser-tabs zen-folder[zia-folder-color] {
+  &[zia-folder-color="green"] { --zfm-icon-color: var(--zia-fc-green,#008b5d); }
+  &[zia-folder-color="blue"] { --zfm-icon-color: var(--zia-fc-blue,#007fbd); }
+  &[zia-folder-color="purple"] { --zfm-icon-color: var(--zia-fc-purple,#625da5); }
+  &[zia-folder-color="amber"] { --zfm-icon-color: var(--zia-fc-amber,#c98400); }
+  &[zia-folder-color="pink"] { --zfm-icon-color: var(--zia-fc-pink,#bd556b); }
+  &[zia-folder-color="red"] { --zfm-icon-color: var(--zia-fc-red,#cc4a55); }
+  &[zia-folder-color="orange"] { --zfm-icon-color: var(--zia-fc-orange,#c95125); }
+  &[zia-folder-color="white"] { --zfm-icon-color: var(--zia-fc-white,#fbfbfb); }
 }

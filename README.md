@@ -1,8 +1,10 @@
 # Zia Enhancer
 
-Version **0.2.0** for [Zen Browser](https://zen-browser.app/) and [Zia](https://github.com/z1n-k/zia). Previously called Zen Fluid Motion. The repository, mod ID and existing preference names stay the same for upgrades.
+Version **0.2.1** for [Zen Browser](https://zen-browser.app/) and [Zia](https://github.com/z1n-k/zia). Previously called Zen Fluid Motion. The repository, mod ID and existing preference names stay the same for upgrades.
 
 ![Zia Enhancer folder illustration](preview.svg)
+
+The grid follows the visible edges of Essentials. Folder icons, names and chevrons align as a group. Adjust the space below neighboring tiles from 0 to 16 px without breaking the connection to the open folder.
 
 ## Install or update
 
@@ -34,10 +36,10 @@ Adjacent top-level folders in an expanded sidebar form balanced rows. One folder
 
 Opening a folder unfolds a connected full-width panel. Only one folder per row can be expanded. When rows merge the extra folders collapse. A collapsed grid folder hides its contents, including the active-tab preview. Disable **Fluid Grid Folders** to restore native layout.
 
-- **Icon color** defaults to monochrome. Turn on folder colors to use Zia's swatches. Custom image icons keep their own pixels.
+- **Icon color** defaults to monochrome. Turn on folder colors to use Zia's swatches. Standalone custom icons use their silhouette in the chosen color.
 - **Neutral labels** and **Hide the folder ×** work independently of the grid. The latter preserves the unload button.
 - **Grid background** follows Zia's Essentials surface, open or closed. Enable the optional color tint for expanded folders. The script limits tint against a light or dark base and chooses matching foreground colors. Colored website icons retain their artwork and get a contrasting shadow.
-- **Sizing** defaults to four columns, 65 px minimum width, 6 px gap, 26 px icons, 46 px base height and 12 px corners.
+- **Sizing** defaults to four columns, 65 px minimum width, 6 px tile gap, 5 px below neighboring tiles, 26 px icons, 46 px base height and 12 px corners.
 - **Timing** defaults to 430 ms opening, 340 ms closing and 370 ms switching. Enter plain numbers without units.
 
 ## Other motion

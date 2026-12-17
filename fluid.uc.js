@@ -18,6 +18,7 @@
     "columns":[4,2,6],
     "minimum":[65,44,180],
     "gap":[6,0,20],
+    "panelGap":[5,0,16],
     "icon":[26,16,42],
     "height":[46,32,74],
     "labels":true,
@@ -183,11 +184,15 @@
   function draw(row) {
     const {items,w,h,tile,state:s,active}=row;
     const first=items[0], last=items.at(-1);
-    set(first,'path','path("'+contour(w,h,s.x,tile,s.depth,s.spread,c.radius)+'")');
-    set(first,'size',px(h+s.depth));
+    // Only the connected tile extends through this gutter.
+    const bridge=c.panelGap*s.spread;
+    const shoulder=h+bridge;
+    set(first,'path','path("'+contour(w,shoulder,s.x,tile,s.depth,s.spread,c.radius)+'")');
+    set(first,'size',px(shoulder+s.depth));
     set(first,'alpha',s.alpha);
-    set(last,'reserve',px(h+s.depth+c.gap));
+    set(last,'reserve',px(shoulder+s.depth+c.gap));
     if(active) {
+      set(active,'panel-top',px(shoulder));
       set(active,'depth',px(s.depth));
       set(active,'show',s.show);
     }
@@ -259,6 +264,25 @@
     frame(start);
   }
 
+  // Measure the visible Essentials surfaces in the same sidebar, ignoring
+  // hidden workspaces and stale geometry during startup or a side switch.
+  function essentialsBounds(parent,width,cs) {
+    const fallback={w:width,offset:0};
+    const frame=parent.getBoundingClientRect();
+    const origin=frame.left+parent.clientLeft+parseFloat(cs.paddingLeft);
+    let best=null;
+    for(const section of document.querySelectorAll('.zen-essentials-container')) {
+      const rects=Array.from(section.querySelectorAll('.tabbrowser-tab[zen-essential] > .tab-stack > .tab-background'))
+        .map(el=>el.getBoundingClientRect()).filter(r=>r.width>0 && r.height>0);
+      if(!rects.length) continue;
+      const left=Math.min(...rects.map(r=>r.left));
+      const right=Math.max(...rects.map(r=>r.right));
+      const error=Math.abs(left-origin)+Math.abs(right-origin-width);
+      if(error<=24 && (!best || error<best.error)) best={w:right-left,offset:left-origin,error};
+    }
+    return best||fallback;
+  }
+
   // Use only adjacent visible top-level folders. A normal pin breaks a run.
   function plans() {
     if(!c.grid || root.getAttribute('zen-sidebar-expanded')!=='true') return [];
@@ -269,7 +293,8 @@
     }
     for(const parent of parents) {
       const cs=getComputedStyle(parent);
-      const w=parent.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+      const width=parent.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+      const {w,offset}=essentialsBounds(parent,width,cs);
       if(!w || w<2*c.minimum+c.gap) continue;
       const gap=parseFloat(cs.rowGap)||0;
       let run=[];
@@ -282,9 +307,9 @@
           const tile=(w-(n-1)*c.gap)/n;
           ctx.font='12px '+getComputedStyle(header(items[0])).fontFamily;
           const stack=c.labels && (c.stack || items.some(f=>
-            ctx.measureText(String(f.label||f.getAttribute('label')||'')).width+c.icon+20>tile));
+            ctx.measureText(String(f.label||f.getAttribute('label')||'')).width+c.icon+30>tile));
           const h=Math.max(c.height,c.icon+8)+(stack?18:0);
-          out.push({items,w,gap,tile,h,mode:!c.labels?'icons':stack?'stack':'inline'});
+          out.push({items,w,offset,gap,tile,h,mode:!c.labels?'icons':stack?'stack':'inline'});
         }
         run=[];
       }
@@ -302,6 +327,8 @@
     row.items.forEach((f,j)=>{
       f.setAttribute('zfm-tile',row.mode);
       f.toggleAttribute('zfm-base',j===0);
+      set(f,'row-width',px(row.w));
+      set(f,'offset',px(row.offset));
       set(f,'margin',px(j===row.items.length-1?0:-row.gap));
       set(f,'x',px(j*(row.tile+c.gap)));
       set(f,'w',px(row.tile));
@@ -321,14 +348,14 @@
       const next=plans();
       const same=next.length===rows.length && next.every((r,i)=>{
         const old=rows[i];
-        return r.w===old.w && r.mode===old.mode && r.gap===old.gap &&
+        return r.w===old.w && r.offset===old.offset && r.mode===old.mode && r.gap===old.gap &&
           r.items.length===old.items.length && r.items.every((f,j)=>old.items[j]===f);
       });
       if(!same) {reset(); rows=next; rows.forEach(init);}
       const watch=new Set();
       const bar=document.getElementById('navigator-toolbox');
       if(bar && c.grid) watch.add(bar);
-      if(c.grid) for(const section of document.querySelectorAll('.zen-workspace-pinned-tabs-section')) watch.add(section);
+      if(c.grid) for(const section of document.querySelectorAll('.zen-workspace-pinned-tabs-section, .zen-essentials-container, .zen-essentials-container .tab-background')) watch.add(section);
       for(const row of rows) {
         const open=row.items.filter(f=>!f.hasAttribute('collapsed'));
         const active=open.includes(preferred)?preferred:open.includes(row.active)?row.active:open[0];

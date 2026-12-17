@@ -128,6 +128,13 @@
   },
   {
     "type": "string",
+    "label": "Space below neighboring tiles when a folder opens in px (0–16)",
+    "property": "zfm.panelGap",
+    "defaultValue": "5",
+    "restart": false
+  },
+  {
+    "type": "string",
     "label": "Folder icon size in px (16–42)",
     "property": "zfm.icon",
     "defaultValue": "26",

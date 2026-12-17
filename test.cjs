@@ -55,6 +55,9 @@ class Element {
 const root=new Element('html'),parent=new Element('section');
 root.setAttribute('zen-sidebar-expanded','true');
 parent.clientWidth=310;
+parent.clientLeft=0;
+parent.getBoundingClientRect=()=>({left:5,width:310});
+const essentials={querySelectorAll:()=>[7,162].map(x=>({getBoundingClientRect:()=>({left:x,right:x+146,width:146,height:42})}))};
 const folders=parent.children;
 for(let i=0;i<4;i++){
   const f=new Element('zen-folder');f.label='Design';f.parentElement=parent;
@@ -68,7 +71,7 @@ window.clearTimeout=id=>timers.delete(id);
 function advance(){const upcoming=[...timers.values()];timers.clear();upcoming.forEach(fn=>fn());tick()}
 window.gBrowserInit={delayedStartupFinished:false};
 window.matchMedia=()=>new Element('query');
-const env={window,document:{readyState:"loading",documentElement:root,getElementById:()=>parent,querySelectorAll:s=>s.includes("zen-folder")?folders:[],
+const env={window,document:{readyState:"loading",documentElement:root,getElementById:()=>parent,querySelectorAll:s=>s.includes("zen-folder")?folders:s.startsWith(".zen-essentials-container")?[essentials]:[],
  createElementNS:()=>({getContext:()=>({measureText:t=>({width:t.length*7})})})},
  getComputedStyle:()=>({paddingLeft:'0',paddingRight:'0',fontFamily:'sans-serif',getPropertyValue:()=>''}),
  Services:{prefs:{addObserver:(k,fn)=>change=fn,removeObserver(){},getPrefType:()=>0,
@@ -103,9 +106,14 @@ toggle(1,false);tick(90);
 const reserve=()=>parseFloat(folders[3].style.get('--zfm-reserve'));
 const before=reserve();assert.ok(before>70&&before<190);
 toggle(2,false);assert.ok(folders[1].hasAttribute('collapsed'));
-tick(450);assert.equal(reserve(),190);
+tick(450);assert.equal(reserve(),195);
+assert.equal(folders[2].style.get('--zfm-panel-top'),'69px');
+assert.equal(folders[0].style.get('--zfm-offset'),'2px');
+assert.equal(folders[0].style.get('--zfm-row-width'),'301px');
 toggle(2,true);tick(100);const middle=reserve();assert.ok(middle<190&&middle>70);
-toggle(0,false);tick(500);assert.equal(reserve(),190);
+toggle(0,false);tick(500);assert.equal(reserve(),195);
+overrides['zfm.panelGap']='0';change();tick();assert.equal(reserve(),190);
+assert.equal(folders[0].style.get('--zfm-panel-top'),'64px');
 overrides['zfm.grid']=false;change();tick();
 assert.ok(folders.every(f=>!f.hasAttribute('zfm-tile')));
 assert.ok(root.attrs['zfm-motion'].includes('tabs'));
