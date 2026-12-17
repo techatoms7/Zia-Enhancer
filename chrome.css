@@ -129,17 +129,11 @@
 :root[zfm-motion~="essentials"]:not([zfm-drag]) .tabbrowser-tab[zen-essential]:hover .tab-icon-stack { scale: var(--zfm-zoom) !important; }
 :root[zfm-motion~="essentials"]:not([zfm-drag])[zfm-motion~="press"] .tabbrowser-tab[zen-essential]:active .tab-icon-stack { scale: var(--zfm-pressed) !important; }
 
-:root[zfm-motion~="tools"]:not([zfm-drag]) #navigator-toolbox toolbarbutton:not([disabled],#back-button,#forward-button,#reload-button,.tab-close-button,.titlebar-button) > .toolbarbutton-icon {
+:root[zfm-motion~="tools"]:not([zfm-drag]) #navigator-toolbox toolbarbutton:not([disabled],#back-button,#forward-button,#reload-button,#PanelUI-menu-button,.tab-close-button,.titlebar-button) > .toolbarbutton-icon {
   transition: scale var(--zfm-speed) var(--zfm-curve), translate var(--zfm-speed) var(--zfm-curve), rotate var(--zfm-speed) var(--zfm-curve) !important;
 }
-:root[zfm-motion~="tools"]:not([zfm-drag]) #navigator-toolbox toolbarbutton:not([disabled],#back-button,#forward-button,#reload-button,.tab-close-button,.titlebar-button):hover > .toolbarbutton-icon { scale: var(--zfm-zoom) !important; }
-:root[zfm-motion~="tools"]:not([zfm-drag])[zfm-motion~="press"] #navigator-toolbox toolbarbutton:not([disabled],#back-button,#forward-button,#reload-button,.tab-close-button,.titlebar-button):active > .toolbarbutton-icon { scale: var(--zfm-pressed) !important; }
-
-:root[zfm-motion~="navigation"]:not([zfm-drag]) :is(#back-button,#forward-button,#reload-button):not([disabled]) .toolbarbutton-icon {
-  transition: scale var(--zfm-speed) var(--zfm-curve), translate var(--zfm-speed) var(--zfm-curve), rotate var(--zfm-speed) var(--zfm-curve) !important;
-}
-:root[zfm-motion~="navigation"]:not([zfm-drag]) :is(#back-button,#forward-button,#reload-button):not([disabled]):hover .toolbarbutton-icon { scale: var(--zfm-zoom) !important; }
-:root[zfm-motion~="navigation"]:not([zfm-drag])[zfm-motion~="press"] :is(#back-button,#forward-button,#reload-button):not([disabled]):active .toolbarbutton-icon { scale: var(--zfm-pressed) !important; }
+:root[zfm-motion~="tools"]:not([zfm-drag]) #navigator-toolbox toolbarbutton:not([disabled],#back-button,#forward-button,#reload-button,#PanelUI-menu-button,.tab-close-button,.titlebar-button):hover > .toolbarbutton-icon { scale: var(--zfm-zoom) !important; }
+:root[zfm-motion~="tools"]:not([zfm-drag])[zfm-motion~="press"] #navigator-toolbox toolbarbutton:not([disabled],#back-button,#forward-button,#reload-button,#PanelUI-menu-button,.tab-close-button,.titlebar-button):active > .toolbarbutton-icon { scale: var(--zfm-pressed) !important; }
 
 :root[zfm-motion~="folders"]:not([zfm-drag]) zen-folder > .tab-group-label-container .tab-group-folder-icon {
   transition: scale var(--zfm-speed) var(--zfm-curve), translate var(--zfm-speed) var(--zfm-curve), rotate var(--zfm-speed) var(--zfm-curve) !important;
@@ -159,8 +153,218 @@
 :root[zfm-motion~="buttons"]:not([zfm-drag]) .tab-close-button:hover { scale: var(--zfm-closeZoom) !important; }
 :root[zfm-motion~="buttons"]:not([zfm-drag])[zfm-motion~="press"] .tab-close-button:active { scale: var(--zfm-pressed) !important; }
 
-:root[zfm-motion~="navigation"]:not([zfm-drag]) {
-  & #back-button:not([disabled]):hover .toolbarbutton-icon { translate: calc(-1 * var(--zfm-travel)) 0 !important; }
-  & #forward-button:not([disabled]):hover .toolbarbutton-icon { translate: var(--zfm-travel) 0 !important; }
-  & #reload-button:hover .toolbarbutton-icon { rotate: var(--zfm-tilt) !important; }
+
+/* Essentials surface and folder appearance. Preserve custom images. */
+:root#main-window[zfm-options] {
+  --zfm-surface: var(--zia-essential-bg,light-dark(rgb(255 255 255 / .50),rgb(255 255 255 / .13)));
+  --zfm-mono: var(--zia-sidebar-ink,light-dark(#18181a,#fafafa));
+}
+:root#main-window[zia-light][zfm-options] { --zfm-mono: #18181a; }
+:root#main-window[zfm-options] #tabbrowser-tabs zen-folder {
+  --zfm-swatch: var(--zia-folder-swatch,var(--zia-group-swatch,var(--zen-primary-color,#8093c4)));
+  & > .tab-group-label-container .tab-group-folder-icon {
+    --zen-folder-front-bgcolor: var(--zfm-icon-color) !important;
+    --zen-folder-behind-bgcolor: color-mix(in srgb,var(--zfm-icon-color) 72%,gray) !important;
+    & .zia-fi { --fi-accent: var(--zfm-icon-color) !important; }
+    & .zia-fi-front { background: linear-gradient(color-mix(in srgb,var(--zfm-icon-color) 82%,white),var(--zfm-icon-color)) !important; }
+    & .zia-fi-back { background: color-mix(in srgb,var(--zfm-icon-color) 72%,gray) !important; }
+  }
+}
+:root#main-window[zfm-options] #tabbrowser-tabs zen-folder { --zfm-icon-color: var(--zfm-mono); }
+:root#main-window[zfm-options~="colorIcons"] #tabbrowser-tabs zen-folder { --zfm-icon-color: var(--zfm-swatch); }
+:root#main-window[zfm-options~="neutralLabels"] #tabbrowser-tabs zen-folder > .tab-group-label-container > label {
+  color:var(--zfm-mono) !important;
+  -webkit-text-fill-color:currentColor !important;
+}
+:root#main-window[zfm-options~="hideX"] #tabbrowser-tabs zen-folder > .tab-group-label-container > .zia-folder-close { display:none !important; }
+:root#main-window[zfm-options~="openColor"] #tabbrowser-tabs zen-folder[zfm-tile]:not([collapsed]) {
+  & > .tab-group-label-container > label,
+  & > .tab-group-container > .tabbrowser-tab :is(.tab-label,.tab-close-button,.tab-icon-overlay,.tab-icon-image:not([src])) {
+    color: var(--zfm-ink) !important;
+    fill: currentColor !important;
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1 !important;
+  }
+  & > .tab-group-container > .tabbrowser-tab .tab-background {
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+  & > .tab-group-container > .tabbrowser-tab:is(:hover,[visuallyselected]) .tab-background {
+    background-color: color-mix(in srgb, var(--zfm-ink) 5%, transparent) !important;
+  }
+  & > .tab-group-label-container .tab-group-folder-icon,
+  & > .tab-group-container .tab-icon-image[src] {
+    filter: drop-shadow(0 0 1px var(--zfm-ink)) !important;
+  }
+}
+
+/* Arc-style navigation. Use Zen's own bundled glyphs and native commands. */
+:root#main-window[zfm-options~="arcButtons"] {
+  & #back-button { --zfm-image:url("chrome://browser/skin/zen-icons/back.svg"); }
+  & #forward-button { --zfm-image:url("chrome://browser/skin/zen-icons/forward.svg"); }
+  & #reload-button { --zfm-image:url("chrome://browser/skin/zen-icons/reload.svg"); }
+  & :is(#back-button,#forward-button,#reload-button) {
+    border-radius:12px !important;
+    list-style-image:var(--zfm-image) !important;
+    &::before, &::after { display:none !important; content:none !important; }
+    &:hover:not([disabled]) { background-color:var(--toolbarbutton-hover-background, #8882) !important; }
+    & > .toolbarbutton-icon {
+      list-style-image:var(--zfm-image) !important;
+      fill:var(--toolbarbutton-icon-fill,currentColor) !important;
+      -moz-context-properties:fill,fill-opacity,stroke !important;
+      stroke:currentColor;
+      border-radius:8px !important;
+      background:transparent !important;
+      opacity:1 !important;
+      visibility:visible !important;
+    }
+  }
+  & #stop-reload-button::after { content:none !important; }
+}
+@keyframes ze-arrow {
+  from,to { translate:0 0; }
+  30% { translate:var(--ze-direction) 0; }
+  60% { translate:calc(-.5 * var(--ze-direction)) 0; }
+}
+@keyframes ze-refresh {
+  from,to { rotate:0deg; }
+  40% { rotate:var(--zfm-tilt); }
+  60% { rotate:calc(-.4 * var(--zfm-tilt)); }
+}
+:root#main-window[zfm-motion~="navigation"]:not([zfm-drag]) {
+  & #back-button { --ze-direction:calc(-1 * var(--zfm-travel)); }
+  & #forward-button { --ze-direction:var(--zfm-travel); }
+  & :is(#back-button,#forward-button):hover:not([disabled]) > .toolbarbutton-icon {
+    animation:ze-arrow var(--zfm-navTime) ease-out !important;
+  }
+  & #reload-button:hover > .toolbarbutton-icon {
+    animation:ze-refresh var(--zfm-navTime) cubic-bezier(.4,.2,.55,1) !important;
+    transform-origin:center !important;
+  }
+}
+:root#main-window[zfm-motion~="menuMotion"]:not([zfm-drag]) #PanelUI-menu-button {
+  transition:scale var(--zfm-navTime) ease !important;
+  &:hover { scale:var(--zfm-menuSize) !important; }
+}
+:root#main-window[zfm-motion~="press"][zfm-motion~="navigation"] :is(#back-button,#forward-button,#reload-button):active:not([disabled]) > .toolbarbutton-icon {
+  scale:var(--zfm-pressed) !important;
+}
+:root#main-window[zfm-options~="buttonLogo"] #PanelUI-menu-button .toolbarbutton-icon {
+  list-style-image:url("chrome://branding/content/icon48.png") !important;
+  filter:grayscale(1) !important;
+  mask:none !important;
+  background:transparent !important;
+}
+:root#main-window[zfm-options~="menuLogo"] #appMenu-mainView > .panel-subview-body::before {
+  content:"" !important;
+  display:block !important;
+  flex:none !important;
+  height:32px !important;
+  margin:8px 0 !important;
+  background:center / 28px no-repeat url("chrome://branding/content/icon48.png") !important;
+  filter:grayscale(1) !important;
+  pointer-events:none !important;
+}
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+  :root[zfm-options~="order"][zen-single-toolbar="true"][zen-right-side="true"] #zen-sidebar-top-buttons-customization-target {
+    & > #back-button { order:-3 !important; }
+    & > #forward-button { order:-2 !important; }
+    & > #stop-reload-button { order:-1 !important; }
+    & > #PanelUI-button { order:1 !important; margin-inline-start:auto !important; }
+  }
+}
+
+/* Custom controls for the main Zen browser window outside Compact Mode. */
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+  @media (-moz-platform: windows) {
+    :root[zfm-options~="controls"]:not([zen-compact-mode="true"]) .titlebar-buttonbox-container {
+      align-items: center !important;
+    }
+
+    :root[zfm-options~="controls"]:not([zen-compact-mode="true"]) .titlebar-buttonbox-container > .titlebar-buttonbox {
+      --zen-caption-button-size: 20px;
+      --zen-caption-icon-size: 12px;
+      align-self: center !important;
+      align-items: center !important;
+      column-gap: 3px !important;
+      padding-inline: 3px !important;
+      padding-right: 8px !important;
+    }
+
+    :root[zfm-options~="controls"]:not([zen-compact-mode="true"]) .titlebar-buttonbox-container > .titlebar-buttonbox > .titlebar-button {
+      box-sizing: border-box !important;
+      flex: 0 0 auto !important;
+      width: var(--zen-caption-button-size) !important;
+      height: var(--zen-caption-button-size) !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      max-width: var(--zen-caption-button-size) !important;
+      max-height: var(--zen-caption-button-size) !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border-radius: 5px !important;
+    }
+
+    /* Replace the glyph while letting the button supply its state color. */
+    :root[zfm-options~="controls"]:not([zen-compact-mode="true"]) .titlebar-buttonbox > :is(.titlebar-min, .titlebar-max, .titlebar-restore, .titlebar-close)::before {
+      content: "" !important;
+      display: block !important;
+      flex: 0 0 var(--zen-caption-icon-size) !important;
+      width: var(--zen-caption-icon-size) !important;
+      height: var(--zen-caption-icon-size) !important;
+      margin: 0 !important;
+      background: currentColor !important;
+      mask: var(--zen-caption-icon) center / contain no-repeat !important;
+      forced-color-adjust: none !important;
+    }
+
+    :root[zfm-options~="controls"]:not([zen-compact-mode="true"]) .titlebar-buttonbox > :is(.titlebar-min, .titlebar-max, .titlebar-restore, .titlebar-close) > .toolbarbutton-icon {
+      display: none !important;
+    }
+
+    :root[zfm-options~="controls"]:not([zen-compact-mode="true"]) .titlebar-buttonbox > .titlebar-min {
+      --zen-caption-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6h7' stroke='black' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+    }
+
+    :root[zfm-options~="controls"]:not([zen-compact-mode="true"]) .titlebar-buttonbox > .titlebar-max {
+      --zen-caption-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='2.25' y='2.25' width='7.5' height='7.5' rx='1.2' fill='none' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E");
+    }
+
+    :root[zfm-options~="controls"]:not([zen-compact-mode="true"]) .titlebar-buttonbox > .titlebar-restore {
+      --zen-caption-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cg fill='none' stroke='black' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.2 2.5V2a.8.8 0 0 1 .8-.8h4.9a.8.8 0 0 1 .8.8v4.9a.8.8 0 0 1-.8.8h-.5'/%3E%3Crect x='1.3' y='4.2' width='6.5' height='6.5' rx='1'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    :root[zfm-options~="controls"]:not([zen-compact-mode="true"]) .titlebar-buttonbox > .titlebar-close {
+      --zen-caption-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2.9 2.9 6.2 6.2m0-6.2-6.2 6.2' stroke='black' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+    }
+  }
+}
+
+/* Zia + Arc 2.0 tint for Zen's persistent sidebar.
+   Optional sidebar override.
+   Lower 25% for more transparency, raise it for more contrast. */
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+  :root[zfm-options~="sidebar"]:not([zen-compact-mode="true"]):not([privatebrowsingmode="temporary"]) {
+    --zia-arc-tint: 25%;
+  }
+
+  /* Zen shares this surface with the margins around the page.
+     The extra ID specificity overrides Zia's Windows light-space base. */
+  :root[zfm-options~="sidebar"]#main-window:not([zen-compact-mode="true"]):not([privatebrowsingmode="temporary"]):not(#zia-none) #zen-main-app-wrapper {
+    background: light-dark(rgb(255 255 255 / var(--zia-arc-tint)),
+                           rgb(0 0 0 / var(--zia-arc-tint))) !important;
+  }
+
+  :root[zfm-options~="sidebar"]:not([zen-compact-mode="true"]):not([privatebrowsingmode="temporary"]) #navigator-toolbox {
+    --zen-themed-toolbar-bg-transparent: transparent !important;
+    background-color: transparent !important;
+  }
+
+  /* Keep Zen's workspace gradients and tab content intact. */
+  :root[zfm-options~="sidebar"]:not([zen-compact-mode="true"]):not([privatebrowsingmode="temporary"]) #navigator-toolbox :is(#zen-toolbar-background, .zen-toolbar-background)::before,
+  :root[zfm-options~="sidebar"]:not([zen-compact-mode="true"]):not([privatebrowsingmode="temporary"]) #navigator-toolbox :is(#zen-toolbar-background, .zen-toolbar-background)::after {
+    background-color: transparent !important;
+  }
 }

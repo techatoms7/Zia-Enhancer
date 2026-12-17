@@ -1,7 +1,20 @@
-// Zen Fluid Motion. No reparenting, remote imports or persistent tab data.
+// Zia Enhancer. No reparenting, remote imports or persistent tab data.
 (() => {
   "use strict";
-  const schema = {"grid":true,
+  const schema = {"colorIcons":false,
+    "neutralLabels":false,
+    "hideX":false,
+    "openColor":false,
+    "arcButtons":true,
+    "menuMotion":true,
+    "menuLogo":false,
+    "buttonLogo":false,
+    "order":false,
+    "controls":false,
+    "sidebar":false,
+    "navTime":[500,0,1500],
+    "menuSize":[115,100,145],
+    "grid":true,
     "columns":[4,2,6],
     "minimum":[65,44,180],
     "gap":[6,0,20],
@@ -31,7 +44,7 @@
     "closeZoom":[120,100,150],
     "pressed":[92,75,100],
     "travel":[2,0,8],
-    "tilt":[15,0,90],
+    "tilt":[25,0,90],
     "reduce":true};
   const clamp = (x, lo=0, hi=1) => Math.min(hi, Math.max(lo,x));
   const mix = (a,b,p) => a+(b-a)*p;
@@ -58,13 +71,61 @@
       'Q',a,head,a,head-left,'V',t,'Q',a,0,a+t,0,'Z'
     ].join(' ');
   }
+  // Bound tint against a neutral base so the foreground remains legible even
+  // when switching between very different folder hues.
+  function palette(rgb,strength,light) {
+    const ink=light?20:250, base=light?248:32;
+    const luminance=channels=>channels.reduce((sum,v,i)=>{
+      const x=v/255;
+      return sum+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+    },0);
+    const fg=luminance([ink,ink,ink])+.05;
+    let bg,ratio;
+    do {
+      bg=rgb.map(v=>Math.round(mix(base,v,strength/100)));
+      const l=luminance(bg)+.05;
+      ratio=Math.max(fg,l)/Math.min(fg,l);
+    } while(ratio<5.5 && strength-- > 0);
+    return {bg:'rgb('+bg.join(',')+')',ink:'rgb('+[ink,ink,ink].join(',')+')',ratio};
+  }
   if (typeof window === 'undefined') {
-    if (typeof module !== 'undefined') module.exports={partition,contour,schema};
+    if (typeof module !== 'undefined') module.exports={partition,contour,schema,palette};
     return;
   }
+  // Sine may inject before chrome is ready, during restoration, or on a hot enable.
+  // A later injection always takes ownership of the same browser window.
+  window.__zfmStop?.();
+  let pending=true, bootTimer, attempts=0;
+  function cancelBoot() {
+    pending=false;
+    window.clearTimeout(bootTimer);
+    window.removeEventListener('load',boot);
+    window.removeEventListener('unload',leave);
+  }
+  function leave(e) {
+    if(e.target===document || e.target===window) cancelBoot();
+  }
+  function boot() {
+    if(!pending || window.closed) return;
+    window.clearTimeout(bootTimer);
+    const ready=document.documentElement && document.readyState==='complete' &&
+      document.getElementById('tabbrowser-tabs') && document.getElementById('navigator-toolbox');
+    if(!ready || (window.gBrowserInit?.delayedStartupFinished===false && attempts<45)) {
+      attempts++;
+      bootTimer=window.setTimeout(boot,attempts<45?120:1000);
+      return;
+    }
+    cancelBoot();
+    start();
+  }
+  window.__zfmStop=cancelBoot;
+  window.addEventListener('load',boot);
+  window.addEventListener('unload',leave);
+  boot();
+
+  function start(){
   const root=document.documentElement;
   if (root.hasAttribute('zen-little-window') && root.getAttribute('zen-little-window')==='true') return;
-  window.__zfmStop?.();
   const prefs=Services.prefs;
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   const set=(el,k,v)=>el.style.setProperty('--zfm-'+k,String(v));
@@ -78,6 +139,7 @@
     el.addEventListener(name,fn,true);
     cleanup.push(()=>el.removeEventListener(name,fn,true));
   }
+  let lastConfig='';
   function settings() {
     for(const [key,s] of Object.entries(schema)) {
       const name='zfm.'+key;
@@ -88,15 +150,21 @@
         c[key]=raw.trim() && Number.isFinite(Number(raw))?clamp(Math.round(Number(raw)),min,max):fallback;
       }
     }
+    const features=['colorIcons','neutralLabels','hideX','openColor','arcButtons','menuLogo','buttonLogo','order','controls','sidebar'];
+    root.setAttribute('zfm-options',features.filter(k=>c[k]).join(' '));
+    set(root,'navTime',c.navTime+'ms');
+    set(root,'menuSize',c.menuSize/100);
     c.quiet=c.reduce && reduced.matches;
     root.setAttribute('zfm-motion', c.motion&&!c.quiet ?
-      ['tabs','pinned','essentials','tools','navigation','folders','spaces','buttons','press'].filter(k=>c[k]).join(' '):'');
+      ['tabs','pinned','essentials','tools','navigation','folders','spaces','buttons','press','menuMotion'].filter(k=>c[k]).join(' '):'');
     for(const k of ['zoom','tabZoom','pressed','closeZoom']) set(root,k,c[k]/100);
     set(root,'speed',c.speed+'ms');
     set(root,'curve',c.spring?'cubic-bezier(.22,.88,.29,1.45)':'ease-out');
     set(root,'travel',px(c.travel));
     set(root,'tilt',c.tilt+'deg');
-    reset();
+    const signature=JSON.stringify(c);
+    if(lastConfig!==signature) reset();
+    lastConfig=signature;
     schedule();
   }
 
@@ -124,7 +192,34 @@
       set(active,'show',s.show);
     }
   }
+  function paintSurface(row,active) {
+    const first=row.items[0];
+    if(!c.openColor) {
+      set(first,'fill','var(--zfm-surface)');
+      return;
+    }
+    const cs=getComputedStyle(active);
+    const color=active.getAttribute('zia-folder-color');
+    const name=/^[a-z]+$/.test(color||'')?'--zia-fc-'+color:'--zia-folder-swatch';
+    const swatch=[name,'--zia-folder-swatch','--zia-group-swatch','--tab-group-background-color','--zen-primary-color']
+      .map(k=>cs.getPropertyValue(k).trim()).find(v=>v && v!=='transparent' && CSS.supports('color',v)) || '#7285aa';
+    const light=root.hasAttribute('zia-light') || (!root.hasAttribute('zia-js') && root.getAttribute('zen-should-be-dark-mode')==='false');
+    const key=[light,swatch,c.tint].join('/');
+    if(row.surface!==key) {
+      ctx.fillStyle='#7285aa';
+      ctx.fillStyle=swatch;
+      ctx.clearRect(0,0,1,1);
+      ctx.fillRect(0,0,1,1);
+      const rgb=Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3);
+      const result=palette(rgb,c.tint,light);
+      set(first,'fill',result.bg);
+      row.ink=result.ink;
+      row.surface=key;
+    }
+    set(active,'ink',row.ink);
+  }
   function move(row,active,depth) {
+    if(active) paintSurface(row,active);
     const prev=row.active;
     if(row.ready && prev===active) {
       if(Math.abs(row.goal-depth)<0.5) return;
@@ -140,16 +235,10 @@
     row.active=active;
     row.goal=depth;
     for(const f of row.items) {
-      set(f,'idle',f===active?'transparent':'color-mix(in srgb, currentColor 5%, transparent)');
+      set(f,'idle',f===active?'transparent':'var(--zfm-surface)');
       if(f!==active) {set(f,'show',0);set(f,'depth','0px');}
     }
-    if(open) {
-      const cs=getComputedStyle(header(active).querySelector('.tab-group-folder-icon') || active);
-      const swatch=['--zia-folder-swatch','--zia-group-swatch','--tab-group-background-color','--zen-folder-front-bgcolor','--zen-primary-color']
-        .map(k=>cs.getPropertyValue(k).trim()).find(v=>v && v!=='transparent' && CSS.supports('color',v)) || 'AccentColor';
-      set(row.items[0],'color-time',(switching&&!c.quiet?c.switch:0)+'ms');
-      set(row.items[0],'fill','color-mix(in srgb, '+swatch+' '+c.tint+'%, transparent)');
-    }
+    if(open) set(row.items[0],'color-time',(switching&&!c.quiet?c.switch:0)+'ms');
     const ms=!row.ready || c.quiet || prev===active?0:switching?c.switch:open?c.open:c.close;
     row.ready=true;
     row.running=true;
@@ -239,6 +328,7 @@
       const watch=new Set();
       const bar=document.getElementById('navigator-toolbox');
       if(bar && c.grid) watch.add(bar);
+      if(c.grid) for(const section of document.querySelectorAll('.zen-workspace-pinned-tabs-section')) watch.add(section);
       for(const row of rows) {
         const open=row.items.filter(f=>!f.hasAttribute('collapsed'));
         const active=open.includes(preferred)?preferred:open.includes(row.active)?row.active:open[0];
@@ -253,7 +343,7 @@
       preferred=null;
     } catch(error) {
       reset();
-      console.error('[Zen Fluid Motion] Native layout restored',error);
+      console.error('[Zia Enhancer] Native layout restored',error);
     }
   }
   function schedule() {
@@ -265,7 +355,7 @@
     for(const r of records) {
       const el=r.target;
       if(r.attributeName==='collapsed' && el.localName==='zen-folder' && !el.hasAttribute('collapsed')) preferred=el;
-      if((el===root && r.attributeName==='zen-sidebar-expanded') || el.localName==='zen-folder' || el.localName==='zen-workspace' ||
+      if((el===root && ['zen-sidebar-expanded','zia-light','zia-js','zen-should-be-dark-mode'].includes(r.attributeName)) || el.localName==='zen-folder' || el.localName==='zen-workspace' ||
         el.closest?.('zen-folder') || (r.type==='childList' &&
           [...r.addedNodes,...r.removedNodes].some(n=>n.matches?.('zen-folder,zen-workspace,.tabbrowser-tab')||n.querySelector?.('zen-folder')))) needed=true;
     }
@@ -279,13 +369,17 @@
     prefs.removeObserver('zfm.',settings);
     cleanup.splice(0).forEach(fn=>fn());
     reset();
+    root.removeAttribute('zfm-options');
     root.removeAttribute('zfm-motion');
     root.removeAttribute('zfm-drag');
     for(const k of Array.from(root.style)) if(k.startsWith('--zfm-')) root.style.removeProperty(k);
     delete window.__zfmStop;
   }
   window.__zfmStop=stop;
-  listen(window,'unload',stop);
+  // Ignore subdocument teardown during session restore.
+  const onUnload=e=>{if(e.target===document || e.target===window) stop();};
+  window.addEventListener('unload',onUnload,false);
+  cleanup.push(()=>window.removeEventListener('unload',onUnload,false));
   listen(window,'resize',schedule);
   listen(reduced,'change',settings);
   listen(window,'dragstart',()=>root.setAttribute('zfm-drag',''));
@@ -293,6 +387,12 @@
   for(const event of ['ZenWorkspaceChanged','TabSelect','TabMove','load']) listen(window,event,schedule);
   prefs.addObserver('zfm.',settings);
   observer.observe(root,{childList:true,subtree:true,attributes:true,
-    attributeFilter:['collapsed','hidden','label','active','zen-sidebar-expanded','zen-workspace-id','zia-folder-color']});
+    attributeFilter:['collapsed','hidden','label','active','zen-sidebar-expanded','zen-workspace-id','zia-folder-color','zia-light','zia-js','zen-should-be-dark-mode']});
   settings();
+  // Session restoration, Sine styles and Zia can finish after window load.
+  for(const delay of [150,650,1800,4500,10000]) {
+    const id=window.setTimeout(()=>{ if(!stopped) settings(); },delay);
+    cleanup.push(()=>window.clearTimeout(id));
+  }
+  }
 })();

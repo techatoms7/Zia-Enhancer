@@ -2,7 +2,11 @@
 const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const fs=require('node:fs');
-const {partition,contour,schema}=require('./fluid.uc.js');
+const {partition,contour,schema,palette}=require('./fluid.uc.js');
+for(const light of [false,true]) for(const red of [0,127,255]) for(const green of [0,127,255]) for(const blue of [0,127,255]) {
+  for(let strength=0;strength<=80;strength++)
+    assert.ok(palette([red,green,blue],strength,light).ratio>=5.5);
+}
 const config={columns:4,minimum:65,gap:6};
 const prefs=require('./preferences.json').filter(p=>p.property);
 assert.equal(prefs.length,Object.keys(schema).length);
@@ -43,8 +47,10 @@ class Element {
   set collapsed(v){this.toggleAttribute('collapsed',v)}
   closest(){return null}
   querySelector(s){return s.includes('label-container')?this.head:this.body}
-  addEventListener(){}
-  removeEventListener(){}
+  listeners=new Map();
+  addEventListener(k,fn){if(!this.listeners.has(k))this.listeners.set(k,new Set());this.listeners.get(k).add(fn)}
+  removeEventListener(k,fn){this.listeners.get(k)?.delete(fn)}
+  emit(k,target){for(const fn of [...this.listeners.get(k)||[]])fn({target})}
 }
 const root=new Element('html'),parent=new Element('section');
 root.setAttribute('zen-sidebar-expanded','true');
@@ -56,8 +62,13 @@ for(let i=0;i<4;i++){
   f.collapsed=true;folders.push(f);
 }
 const window=new Element('window');
+const timers=new Map();
+window.setTimeout=fn=>{timers.set(++seq,fn);return seq};
+window.clearTimeout=id=>timers.delete(id);
+function advance(){const upcoming=[...timers.values()];timers.clear();upcoming.forEach(fn=>fn());tick()}
+window.gBrowserInit={delayedStartupFinished:false};
 window.matchMedia=()=>new Element('query');
-const env={window,document:{documentElement:root,getElementById:()=>parent,querySelectorAll:()=>folders,
+const env={window,document:{readyState:"loading",documentElement:root,getElementById:()=>parent,querySelectorAll:s=>s.includes("zen-folder")?folders:[],
  createElementNS:()=>({getContext:()=>({measureText:t=>({width:t.length*7})})})},
  getComputedStyle:()=>({paddingLeft:'0',paddingRight:'0',fontFamily:'sans-serif',getPropertyValue:()=>''}),
  Services:{prefs:{addObserver:(k,fn)=>change=fn,removeObserver(){},getPrefType:()=>0,
@@ -72,7 +83,22 @@ function toggle(i,closed){
   observe([{target:folders[i],attributeName:'collapsed'}]);tick();
 }
 vm.runInNewContext(fs.readFileSync('fluid.uc.js','utf8'),env);tick();
+assert.equal(folders[0].attrs['zfm-tile'],undefined);
+env.document.readyState='complete';
+window.emit('load',env.document);advance();
+assert.equal(folders[0].attrs['zfm-tile'],undefined);
+window.gBrowserInit.delayedStartupFinished=true;
+advance();
 assert.equal(folders[0].attrs['zfm-tile'],'stack');
+window.emit('unload',{child:true});advance();
+assert.equal(folders[0].attrs['zfm-tile'],'stack');
+assert.equal(root.attrs['zfm-options'],'arcButtons');
+for(const key of ['sidebar','controls','order','menuLogo','buttonLogo','neutralLabels','colorIcons','hideX']){
+  overrides['zfm.'+key]=true;change();tick();
+  assert.ok(root.attrs['zfm-options'].split(' ').includes(key));
+}
+vm.runInNewContext(fs.readFileSync('fluid.uc.js','utf8'),env);tick();
+assert.equal(window.listeners.get('unload').size,1);
 toggle(1,false);tick(90);
 const reserve=()=>parseFloat(folders[3].style.get('--zfm-reserve'));
 const before=reserve();assert.ok(before>70&&before<190);
@@ -86,5 +112,8 @@ assert.ok(root.attrs['zfm-motion'].includes('tabs'));
 overrides['zfm.motion']=false;overrides['zfm.grid']=true;change();tick();
 assert.equal(root.attrs['zfm-motion'],'');
 folders.splice(1);change();tick();assert.ok(!folders[0].hasAttribute('zfm-tile'));
-window.__zfmStop();assert.equal(queue.size,0);
+window.emit('unload',env.document);assert.equal(queue.size,0);assert.equal(timers.size,0);
+assert.equal(root.attrs['zfm-options'],undefined);
+assert.equal(window.__zfmStop,undefined);
+console.log('Passed: delayed start, child unload, duplicate injection, window cleanup, appearance options and 4374 contrast cases.');
 console.log('Passed: preferences, balanced rows, contour, open/switch/reverse, independent toggles, native fallback and cleanup.');

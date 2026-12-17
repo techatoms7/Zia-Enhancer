@@ -1,6 +1,73 @@
 [
   {
     "type": "separator",
+    "label": "Browser appearance"
+  },
+  {
+    "type": "checkbox",
+    "label": "Use Arc-style back, forward and reload buttons",
+    "property": "zfm.arcButtons",
+    "defaultValue": true,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Animate the three-dot menu button",
+    "property": "zfm.menuMotion",
+    "defaultValue": true,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Show grayscale Zen logo inside the application menu",
+    "property": "zfm.menuLogo",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Replace the three dots with the grayscale Zen logo",
+    "property": "zfm.buttonLogo",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Right sidebar • navigation on left, menu on right (single toolbar)",
+    "property": "zfm.order",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Compact Windows caption controls outside compact mode",
+    "property": "zfm.controls",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Arc-style sidebar translucency outside compact mode",
+    "property": "zfm.sidebar",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "string",
+    "label": "Navigation and menu animation time in ms (0–1500)",
+    "property": "zfm.navTime",
+    "defaultValue": "500",
+    "restart": false
+  },
+  {
+    "type": "string",
+    "label": "Menu hover size in % (100–145)",
+    "property": "zfm.menuSize",
+    "defaultValue": "115",
+    "restart": false
+  },
+  {
+    "type": "separator",
     "label": "Fluid Grid Folders"
   },
   {
@@ -8,6 +75,34 @@
     "label": "Enable Fluid Grid Folders",
     "property": "zfm.grid",
     "defaultValue": true,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Use folder colors on icons (off uses monochrome)",
+    "property": "zfm.colorIcons",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Use neutral folder labels",
+    "property": "zfm.neutralLabels",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Hide the folder × button",
+    "property": "zfm.hideX",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Tint expanded grid panels with the folder color",
+    "property": "zfm.openColor",
+    "defaultValue": false,
     "restart": false
   },
   {
@@ -68,7 +163,7 @@
   },
   {
     "type": "string",
-    "label": "Folder color strength in % (0–80)",
+    "label": "Open folder tint strength in % (0–80, contrast limited)",
     "property": "zfm.tint",
     "defaultValue": "21",
     "restart": false
@@ -221,7 +316,7 @@
     "type": "string",
     "label": "Reload tilt in degrees (0–90)",
     "property": "zfm.tilt",
-    "defaultValue": "15",
+    "defaultValue": "25",
     "restart": false
   },
   {

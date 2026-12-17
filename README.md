@@ -1,40 +1,49 @@
-# Zen Fluid Motion
+# Zia Enhancer
 
-A Sine mod for Zen Browser with two independent features. Use either one on its own or turn on both. Designed alongside [Zia](https://github.com/z1n-k/zia). No edits to Zia or userChrome.css are required.
+Version **0.2.0** for [Zen Browser](https://zen-browser.app/) and [Zia](https://github.com/z1n-k/zia). Previously called Zen Fluid Motion. The repository, mod ID and existing preference names stay the same for upgrades.
 
-![Illustration of the connected folder background](preview.svg)
+![Zia Enhancer folder illustration](preview.svg)
 
-## Install
+## Install or update
 
-1. In Zen, open **Settings → Sine Mods**. Review [the browser script](fluid.uc.js) before enabling installation of JavaScript mods from unofficial sources in Sine.
-2. Paste `techatoms7/zen-fluid-motion` into the repository field beneath the marketplace, then install.
-3. Restart Zen. Keep Zia enabled. Leave the full Arc theme disabled to avoid overlapping styles.
-4. Open **Sine Mods → Zen Fluid Motion → Settings** to adjust either feature. If the UI stays unchanged after restarting, use **about:support → Clear startup cache**.
+1. Open **Zen Settings → Sine Mods**. If you have Zen Fluid Motion, check for updates and confirm version 0.2.0. Install only one copy.
+2. For a new install, review [the browser script](fluid.uc.js) and [styles](chrome.css). Sine requires permission to load JavaScript from unofficial sources. Use the repository field under the marketplace and enter `techatoms7/zen-fluid-motion`.
+3. Restart Zen fully. Keep Zia enabled and the full Arc theme disabled. In **Zia Enhancer → Settings**, choose the features you want.
+4. If you already import the two custom styles in userChrome.css, remove or comment out those imports when enabling the built-in equivalents. The toggles cannot turn off separate copies.
+
+### Restart troubleshooting
+
+The script waits for the browser window and the tab strip before starting, ignores child document unloads, and rechecks settings and folder geometry as the session restores. Re-enabling the mod replaces the previous instance. If an older copy is still cached, use **about:support → Clear startup cache** once. A healthy start adds `zfm-options` and `zfm-motion` to the browser window root. If neither appears, check the Sine script permission and Browser Console for errors mentioning fluid.uc.js.
+
+## Browser appearance
+
+| Option | Default | Behavior |
+| --- | --- | --- |
+| Arc-style buttons | On | Zen's built-in arrows and reload glyph replace Zia's custom navigation layers. The stop action remains native. |
+| Menu animation | On | Scale to 115% on hover. |
+| Grayscale Zen logo | Off | Two switches let you show the logo inside the menu, on the button, or both. Enable the menu in Zia first. |
+| Navigation left, menu right | Off | Applies only to single-toolbar mode with the sidebar on the right. |
+| Compact captions | Off | Windows main window, outside compact mode. Uses 20 px controls and 12 px glyphs. |
+| Arc sidebar tint | Off | 25% tint outside compact and private modes. Zen shares this surface with the page margins. |
+
+Navigation uses the active motion values from [Arc 2.0](https://github.com/YashjitPal/Arc-2.0/blob/main/modules/chrome/icons.css). The arrows move 2 px and rebound 1 px. Reload turns 25° and rebounds 10°. Navigation and menu duration defaults to 500 ms. Existing custom values take precedence. Disable navigation motion separately from the icon styling.
 
 ## Fluid Grid Folders
 
-Place two or more top-level folders next to each other in an expanded sidebar. A regular pin separates folder runs. A single folder, a nested folder or a run too narrow for two tiles keeps the native layout. A row with only one remaining folder also stays native.
+Adjacent top-level folders in an expanded sidebar form balanced rows. One folder, a nested folder, or a run too narrow for two tiles keeps Zen's layout. Labels move under the icons when they no longer fit on one line. Native tab and folder nodes remain in place.
 
-- The default maximum is four columns. Five folders fit as 3 + 2 when there is room. Wider labels move below their icons together. Disable labels for an icon grid.
-- Click a folder to expand its tabs across the row. One folder per row can be open. Opening another collapses the previous one using Zen's own collapsed state. This also applies when resizing combines two open folders into one row. Turning off the grid restores the native layout and leaves that state in place.
-- The background grows from the tile, slides between tiles, and retracts on close. The panel uses the current folder or theme color. A collapsed grid folder hides its contents, including any active-tab preview.
-- Set column count, minimum width, gap, icon size, tile height, labels, tint, corner radius and three timings. Numeric fields accept plain numbers without units. Blank or invalid entries use defaults. Enter 0 for instant transitions.
+Opening a folder unfolds a connected full-width panel. Only one folder per row can be expanded. When rows merge the extra folders collapse. A collapsed grid folder hides its contents, including the active-tab preview. Disable **Fluid Grid Folders** to restore native layout.
 
-| Control | Default |
-| --- | --- |
-| Minimum tile width / gap | 65 px / 6 px |
-| Icon / base height | 26 px / 46 px |
-| Radius / tint | 12 px / 21% |
-| Expand / collapse / switch | 430 / 340 / 370 ms |
+- **Icon color** defaults to monochrome. Turn on folder colors to use Zia's swatches. Custom image icons keep their own pixels.
+- **Neutral labels** and **Hide the folder ×** work independently of the grid. The latter preserves the unload button.
+- **Grid background** follows Zia's Essentials surface, open or closed. Enable the optional color tint for expanded folders. The script limits tint against a light or dark base and chooses matching foreground colors. Colored website icons retain their artwork and get a contrasting shadow.
+- **Sizing** defaults to four columns, 65 px minimum width, 6 px gap, 26 px icons, 46 px base height and 12 px corners.
+- **Timing** defaults to 430 ms opening, 340 ms closing and 370 ms switching. Enter plain numbers without units.
 
-## Icon and tab motion
+## Other motion
 
-Original implementation inspired by [Arc 2.0](https://github.com/YashjitPal/Arc-2.0). The effects use separate CSS scale, translate and rotate properties to preserve existing transforms. There is no dependency on Arc.
+Regular tabs, pins, Essentials, toolbar icons, navigation, folders, workspaces, close buttons, press feedback and spring easing have separate switches. System reduced motion covers both effects and grid expansion by default.
 
-Toggle regular tabs, pins, Essentials, toolbar icons, navigation, folders, workspaces, close buttons, press feedback and spring easing separately. The master motion switch leaves grid expansion alone. For subtler motion try 101% tab size, 106% icon size and 160 ms. System reduced motion applies to both features by default.
+## Verification
 
-## Compatibility and testing
-
-Version 0.1.0 is an experimental first release. It uses Zen's internal folder markup and Zia's icon selectors. The script keeps original tab and folder nodes in place. No network requests, telemetry or external libraries. Changes to Zen or Zia may affect the layout.
-
-Run `node test.cjs` for dependency-free geometry and simulated sidebar checks. Live rendering, tab drag targets, workspace switching and third-party animations still need testing inside Zen. For native drag targets or if a row renders incorrectly, disable **Fluid Grid Folders**. You can leave motion on. To remove both features, disable the mod in Sine and restart Zen.
+Run `node test.cjs` for settings, startup, cleanup, contrast, geometry, interruption and layout simulations. No external packages, telemetry or remote code loading. These tests do not reproduce the entire Zen browser. For a live smoke test, restart with two adjacent folders, open each, resize the sidebar, switch workspaces and check navigation before toggling the mod. Native drag targets and styling can vary with Zen and Zia releases.
