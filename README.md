@@ -1,6 +1,6 @@
 # Zia Enhancer
 
-Version **0.2.4** for [Zen Browser](https://zen-browser.app/) and [Zia](https://github.com/z1n-k/zia). Previously called Zen Fluid Motion. The repository, mod ID and existing preference names stay the same for upgrades.
+Version **0.2.4** for [Zen Browser](https://zen-browser.app/) and [Zia](https://github.com/z1n-k/zia). Previously called Zen Fluid Motion. The repository has been renamed. The Sine mod ID and existing preference names stay the same for upgrades.
 
 ![Zia Enhancer folder illustration](preview.svg)
 
@@ -9,7 +9,7 @@ Version **0.2.4** for [Zen Browser](https://zen-browser.app/) and [Zia](https://
 ## Install or update
 
 1. Open **Zen Settings → Sine Mods**. If you have Zen Fluid Motion, check for updates and confirm version 0.2.0. Install only one copy.
-2. For a new install, review [the browser script](fluid.uc.js) and [styles](chrome.css). Sine requires permission to load JavaScript from unofficial sources. Use the repository field under the marketplace and enter `techatoms7/zen-fluid-motion`.
+2. For a new install, review [the browser script](fluid.uc.js) and [styles](chrome.css). Sine requires permission to load JavaScript from unofficial sources. Use the repository field under the marketplace and enter `techatoms7/Zia-Enhancer`.
 3. Restart Zen fully. Keep Zia enabled and the full Arc theme disabled. In **Zia Enhancer → Settings**, choose the features you want.
 4. If you already import the two custom styles in userChrome.css, remove or comment out those imports when enabling the built-in equivalents. The toggles cannot turn off separate copies.
 
