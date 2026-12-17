@@ -148,3 +148,15 @@ assert.equal(root.attrs['zfm-options'],undefined);
 assert.equal(window.__zfmStop,undefined);
 console.log('Passed: delayed start, child unload, duplicate injection, window cleanup, appearance options and 4374 contrast cases.');
 console.log('Passed: preferences, balanced rows, contour, open/switch/reverse, independent toggles, native fallback and cleanup.');
+
+const css=fs.readFileSync('chrome.css','utf8');
+const group=css.slice(css.indexOf('/* The native icon'),css.indexOf('/* A custom Zen symbol'));
+assert.match(group,/justify-content: center !important/);
+assert.match(group,/grid-area: 1 \/ 3 !important/);
+assert.match(group,/grid-area: 2 \/ 2 !important/);
+assert.doesNotMatch(group,/position: absolute|visibility: hidden/);
+console.log('Passed: centered chevron layout rules in inline and stacked modes.');
+assert.match(group,/align-content: center !important/);
+assert.match(group,/align-items: center !important/);
+assert.match(group,/place-self: center !important/);
+assert.match(group,/grid-template-rows: var\(--zfm-icon\) !important/);

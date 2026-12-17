@@ -372,8 +372,8 @@
   }
 }
 
-/* The label no longer owns the arrow. Keep the two outer tracks equal
-   until the right one hits its minimum, then consume left space first. */
+/* The native icon, label and disclosure indicator share one centered grid.
+   Only the text track can shrink. */
 :root#main-window #tabbrowser-tabs#tabbrowser-tabs zen-folder[zfm-tile] > .tab-group-label-container {
   & > label.tab-group-label {
     min-width: 0 !important;
@@ -402,21 +402,35 @@
     align-items: center !important;
   }
 }
-:root#main-window #tabbrowser-tabs#tabbrowser-tabs zen-folder[zfm-tile="inline"] > .tab-group-label-container {
-  display: grid !important;
-  grid-template-columns: minmax(0,1fr) max(14px,calc(var(--zfm-icon) - 8px)) minmax(0,max-content) minmax(16px,1fr) !important;
-  grid-template-rows: minmax(0,1fr) !important;
-  column-gap: 4px !important;
-  padding-inline: 4px !important;
-  & > .tab-group-folder-icon { grid-area: 1 / 2 !important; justify-self: center !important; }
-  & > label.tab-group-label { grid-area: 1 / 3 !important; justify-self: stretch !important; }
-}
 :root#main-window #tabbrowser-tabs#tabbrowser-tabs zen-folder[zfm-tile]:not([zfm-tile="icons"]) > .tab-group-label-container {
+  display: grid !important;
+  grid-template-columns: max(14px,calc(var(--zfm-icon) - 8px)) minmax(0,max-content) 10px !important;
+  /* The icon defines the row. The label and arrow share its centerline. */
+  grid-template-rows: var(--zfm-icon) !important;
+  align-content: center !important;
+  padding-block: 2px !important;
+  justify-content: center !important;
+  align-items: center !important;
+  column-gap: 4px !important;
+  padding-inline: 6px !important;
+  & > .tab-group-folder-icon { grid-area: 1 / 1 !important; place-self: center !important; }
+  & > label.tab-group-label {
+    grid-area: 1 / 2 !important;
+    justify-self: stretch !important;
+    align-self: center !important;
+    height: 14px !important;
+    min-height: 0 !important;
+    line-height: 14px !important;
+    translate: none !important;
+    transform: none !important;
+  }
   &::after {
     content: "" !important;
     display: block !important;
-    position: absolute !important;
-    inset: 50% 11px auto auto !important;
+    grid-area: 1 / 3 !important;
+    place-self: center !important;
+    position: static !important;
+    inset: auto !important;
     box-sizing: border-box !important;
     width: 6px !important;
     height: 6px !important;
@@ -429,18 +443,21 @@
     opacity: .62 !important;
     pointer-events: none !important;
     transform-origin: center !important;
-    transform: translateY(-65%) rotate(45deg) !important;
+    transform: translateY(-1px) rotate(45deg) !important;
     transition: transform var(--zfm-arrow-time,0ms) ease-out !important;
   }
 }
 :root#main-window #tabbrowser-tabs#tabbrowser-tabs zen-folder[zfm-tile][collapsed]:not([zfm-tile="icons"]) > .tab-group-label-container::after {
-  transform: translate(-1px,-50%) rotate(-45deg) !important;
+  transform: translateX(-1px) rotate(-45deg) !important;
 }
-:root#main-window #tabbrowser-tabs#tabbrowser-tabs zen-folder[zfm-tile="stack"] > .tab-group-label-container > label.tab-group-label {
-  max-width: calc(100% - 32px) !important;
-}
-:root#main-window:not([zfm-options~="hideX"]) #tabbrowser-tabs#tabbrowser-tabs zen-folder[zfm-tile]:not([zfm-tile="icons"]) > .tab-group-label-container:is(:hover,:focus-within):has(> .zia-folder-close)::after {
-  visibility: hidden !important;
+:root#main-window #tabbrowser-tabs#tabbrowser-tabs zen-folder[zfm-tile="stack"]:not([zfm-tile="icons"]) > .tab-group-label-container {
+  grid-template-columns: minmax(0,max-content) 10px !important;
+  grid-template-rows: var(--zfm-icon) 14px !important;
+  align-content: center !important;
+  row-gap: 2px !important;
+  & > .tab-group-folder-icon { grid-area: 1 / 1 / 2 / -1 !important; }
+  & > label.tab-group-label { grid-area: 2 / 1 !important; }
+  &::after { grid-area: 2 / 2 !important; }
 }
 :root#main-window[zfm-options~="neutralLabels"] #tabbrowser-tabs#tabbrowser-tabs zen-folder > .tab-group-label-container > label.tab-group-label {
   color: var(--zfm-mono) !important;

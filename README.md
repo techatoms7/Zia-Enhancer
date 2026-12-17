@@ -1,10 +1,10 @@
 # Zia Enhancer
 
-Version **0.2.3** for [Zen Browser](https://zen-browser.app/) and [Zia](https://github.com/z1n-k/zia). Previously called Zen Fluid Motion. The repository, mod ID and existing preference names stay the same for upgrades.
+Version **0.2.4** for [Zen Browser](https://zen-browser.app/) and [Zia](https://github.com/z1n-k/zia). Previously called Zen Fluid Motion. The repository, mod ID and existing preference names stay the same for upgrades.
 
 ![Zia Enhancer folder illustration](preview.svg)
 
-**Match Essentials dimensions and spacing** is on by default. The grid uses visible Essentials to set its columns, height, gaps and corner radius. A short final row keeps the same tile width. With only one visible Essential the grid matches its height and uses adaptive columns. Without Essentials it uses the Zia height or 41 px. The icon and name are centered together, with a separate chevron pinned to the right. Longer names use spare space on the left before truncating. On hover the optional close button takes the chevron’s place. Adjust the space below neighboring tiles from 0 to 16 px without breaking the connection to the open folder.
+**Match Essentials dimensions and spacing** is on by default. The grid uses visible Essentials to set its columns, height, gaps and corner radius. A short final row keeps the same tile width. With only one visible Essential the grid matches its height and uses adaptive columns. Without Essentials it uses the Zia height or 41 px. The icon, name and chevron form one horizontally and vertically centered group. Long names truncate within the group. In stacked mode the icon sits above the centered name and chevron. Adjust the space below neighboring tiles from 0 to 16 px without breaking the connection to the open folder.
 
 ## Install or update
 
