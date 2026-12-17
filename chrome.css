@@ -138,13 +138,7 @@
     }
     &:hover > .tab-stack > .tab-background { scale: var(--zfm-tile-scale) !important; }
     & .tab-icon-stack { transition: scale var(--zfm-glide) !important; }
-    & .tab-icon-image { transition: filter var(--zfm-glide), opacity var(--zfm-glide) !important; }
-    &:not(:hover,[visuallyselected],[selected]) .tab-icon-image[src] {
-      filter: grayscale(1) !important;
-      opacity: .62 !important;
-    }
     &:hover .tab-icon-stack { scale: var(--zfm-zoom) !important; }
-    &:hover .tab-icon-image[src] { filter: grayscale(0) !important; opacity: 1 !important; }
   }
   &[zfm-motion~="folders"] #tabbrowser-tabs zen-folder > .tab-group-label-container {
     transition: scale var(--zfm-glide), box-shadow var(--zfm-glide), background-color var(--zfm-glide) !important;
@@ -282,23 +276,38 @@
 :root#main-window[zfm-motion~="press"][zfm-motion~="navigation"] :is(#back-button,#forward-button,#reload-button):active:not([disabled]) > .toolbarbutton-icon {
   scale:var(--zfm-pressed) !important;
 }
-:root#main-window[zfm-options~="buttonLogo"] #PanelUI-menu-button .toolbarbutton-icon {
+:root#main-window[zfm-menu-icon="rings"] { --zfm-menu-mask: var(--zfm-rings); }
+:root#main-window[zfm-menu-icon="orbit"] {
+  --zfm-menu-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%227.5%22%2F%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%2212%22%20rx%3D%2212%22%20ry%3D%223.5%22%20transform%3D%22rotate(-35%2012%2012)%22%2F%3E%3C%2Fsvg%3E");
+}
+:root#main-window[zfm-menu-icon="compass"] {
+  --zfm-menu-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%2F%3E%3Cpath%20d%3D%22M17%207l-3%207-7%203%203-7Z%22%2F%3E%3C%2Fsvg%3E");
+}
+:root#main-window[zfm-menu-icon="spark"] {
+  --zfm-menu-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10%203Q11%2012%2019%2013Q11%2014%2010%2022Q9%2014%201%2013Q9%2012%2010%203ZM19%202v6m-3-3h6%22%2F%3E%3C%2Fsvg%3E");
+}
+:root#main-window[zfm-menu-icon="grid"] {
+  --zfm-menu-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%227.5%22%20height%3D%227.5%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%2213.5%22%20width%3D%227.5%22%20height%3D%227.5%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%2213.5%22%20y%3D%223%22%20width%3D%227.5%22%20height%3D%227.5%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%2213.5%22%20y%3D%2213.5%22%20width%3D%227.5%22%20height%3D%227.5%22%20rx%3D%222%22%2F%3E%3C%2Fsvg%3E");
+}
+:root#main-window[zfm-menu-icon="bars"] {
+  --zfm-menu-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%205h18M3%2012h18M3%2019h18%22%2F%3E%3C%2Fsvg%3E");
+}
+:root#main-window[zfm-menu-icon="vertical"] {
+  --zfm-menu-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%225%22%20r%3D%222%22%20stroke%3D%22none%22%20fill%3D%22black%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%222%22%20stroke%3D%22none%22%20fill%3D%22black%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2219%22%20r%3D%222%22%20stroke%3D%22none%22%20fill%3D%22black%22%2F%3E%3C%2Fsvg%3E");
+}
+:root#main-window[zfm-menu-icon="hex"] {
+  --zfm-menu-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%202l9%205v10l-9%205-9-5V7Z%20M8%2010l4-2%204%202v4l-4%202-4-2Z%22%2F%3E%3C%2Fsvg%3E");
+}
+:root#main-window[zfm-menu-icon="heart"] {
+  --zfm-menu-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2021%203.7%2012.6C-2%206%206%200%2012%206.8%2018%200%2026%206%2020.3%2012.6Z%22%2F%3E%3C%2Fsvg%3E");
+}
+:root#main-window[zfm-menu-icon] #PanelUI-menu-button .toolbarbutton-icon {
   list-style-image: none !important;
   width: 16px !important;
   height: 16px !important;
   filter: none !important;
-  mask: var(--zfm-rings) center / contain no-repeat !important;
+  mask: var(--zfm-menu-mask) center / contain no-repeat !important;
   background: var(--zfm-mono) !important;
-}
-:root#main-window[zfm-options~="menuLogo"] #appMenu-mainView > .panel-subview-body::before {
-  content:"" !important;
-  display:block !important;
-  flex:none !important;
-  height:32px !important;
-  margin:8px 0 !important;
-  background: var(--zfm-mono) !important;
-  mask: var(--zfm-rings) center / 28px 28px no-repeat !important;
-  pointer-events:none !important;
 }
 @-moz-document url("chrome://browser/content/browser.xhtml") {
   :root[zfm-options~="order"][zen-single-toolbar="true"][zen-right-side="true"] #zen-sidebar-top-buttons-customization-target {

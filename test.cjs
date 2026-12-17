@@ -79,7 +79,7 @@ window.matchMedia=()=>new Element('query');
 const env={window,document:{readyState:"loading",documentElement:root,getElementById:()=>parent,querySelectorAll:s=>s.includes("zen-folder")?folders:s.startsWith(".zen-essentials-container")?[essentials]:[],
  createElementNS:()=>({getContext:()=>({measureText:t=>({width:t.length*7})})})},
  getComputedStyle:el=>({scale:el?.scale,paddingLeft:'0',paddingRight:'0',fontFamily:'sans-serif',getPropertyValue:()=>''}),
- Services:{prefs:{addObserver:(k,fn)=>change=fn,removeObserver(){},getPrefType:()=>0,
+ Services:{prefs:{addObserver:(k,fn)=>change=fn,removeObserver(){},getPrefType:()=>0,prefHasUserValue:k=>k in overrides,setStringPref:(k,v)=>overrides[k]=v,
  getBoolPref:(k,d)=>overrides[k]??d,getStringPref:(k,d)=>overrides[k]??d}},
  ResizeObserver:class{observe(){}unobserve(){}disconnect(){}},
  MutationObserver:class{constructor(fn){observe=fn}observe(){}disconnect(){}},
@@ -101,12 +101,25 @@ assert.equal(folders[0].attrs['zfm-tile'],'inline');
 window.emit('unload',{child:true});advance();
 assert.equal(folders[0].attrs['zfm-tile'],'inline');
 assert.equal(root.attrs['zfm-options'],'arcButtons');
-for(const key of ['sidebar','controls','order','menuLogo','buttonLogo','neutralLabels','colorIcons','hideX']){
+const picker=prefs.find(p=>p.property==='zfm.menuIcon');
+assert.equal(picker.type,'dropdown');
+assert.equal(picker.options.length,10);
+for(const value of [...picker.options.map(o=>o.value),'invalid']){
+  overrides['zfm.menuIcon']=value;change();tick();
+  assert.equal(root.attrs['zfm-menu-icon'],['native','invalid'].includes(value)?undefined:value);
+}
+delete overrides['zfm.menuIcon'];
+overrides['zfm.buttonLogo']=true;
+for(const key of ['sidebar','controls','order','neutralLabels','colorIcons','hideX']){
   overrides['zfm.'+key]=true;change();tick();
   assert.ok(root.attrs['zfm-options'].split(' ').includes(key));
 }
 vm.runInNewContext(fs.readFileSync('fluid.uc.js','utf8'),env);tick();
 assert.equal(window.listeners.get('unload').size,1);
+assert.equal(overrides['zfm.menuIcon'],'rings');
+assert.equal(root.attrs['zfm-menu-icon'],'rings');
+overrides['zfm.menuIcon']='native';change();tick();
+assert.equal(root.attrs['zfm-menu-icon'],undefined);
 const style=(i,key)=>folders[i].style.get('--zfm-'+key);
 assert.equal(style(0,'h'),'42px');
 assert.equal(style(0,'w'),'146px');
@@ -170,9 +183,11 @@ assert.match(group,/align-items: center !important/);
 assert.match(group,/place-self: center !important/);
 assert.match(group,/grid-template-rows: var\(--zfm-icon\) !important/);
 
-assert.equal((css.match(/%3Ccircle /g)||[]).length,3);
-assert.equal((css.match(/mask: var\(--zfm-rings\)/g)||[]).length,2);
-console.log('Passed: stable grid during hover and shared three-ring logo.');
+for(const {value} of picker.options.slice(1))assert.ok(css.includes('[zfm-menu-icon="'+value+'"]'));
+assert.doesNotMatch(css,/menuLogo|#appMenu-mainView/);
+assert.doesNotMatch(css.slice(css.indexOf('&[zfm-motion~="essentials"]'),css.indexOf('&[zfm-motion~="folders"]')),/opacity|filter|grayscale/);
+assert.ok(!prefs.some(p=>['zfm.menuLogo','zfm.buttonLogo'].includes(p.property)));
+console.log('Passed menu icon selection, legacy migration and original Essential icon colors.');
 
 const tabMotion=css.split('\n').filter(line=>/zfm-motion~="(tabs|pinned)"/.test(line));
 assert.equal(tabMotion.length,6);

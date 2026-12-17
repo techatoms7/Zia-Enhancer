@@ -7,8 +7,7 @@
     "openColor":false,
     "arcButtons":true,
     "menuMotion":true,
-    "menuLogo":false,
-    "buttonLogo":false,
+    "menuIcon":"native",
     "order":false,
     "controls":false,
     "sidebar":false,
@@ -139,18 +138,27 @@
     el.addEventListener(name,fn,true);
     cleanup.push(()=>el.removeEventListener(name,fn,true));
   }
+  const menuIcons = new Set(["native","rings","orbit","compass","spark","grid","bars","vertical","hex","heart"]);
+  // Preserve an existing three-ring selection without overriding a dropdown choice.
+  if(prefs.getBoolPref('zfm.buttonLogo',false)&&!prefs.prefHasUserValue('zfm.menuIcon'))
+    prefs.setStringPref('zfm.menuIcon','rings');
   let lastConfig='';
   function settings() {
     for(const [key,s] of Object.entries(schema)) {
       const name='zfm.'+key;
-      if(typeof s==='boolean') c[key]=prefs.getBoolPref(name,s);
+      if(key==='menuIcon'){
+        const value=prefs.getStringPref(name,s);
+        c[key]=menuIcons.has(value)?value:s;
+      }else if(typeof s==='boolean') c[key]=prefs.getBoolPref(name,s);
       else {
         const [fallback,min,max]=s;
         const raw=prefs.getPrefType(name)===64?String(prefs.getIntPref(name)):prefs.getStringPref(name,'');
         c[key]=raw.trim() && Number.isFinite(Number(raw))?clamp(Math.round(Number(raw)),min,max):fallback;
       }
     }
-    const features=['colorIcons','neutralLabels','hideX','openColor','arcButtons','menuLogo','buttonLogo','order','controls','sidebar'];
+    const features=['colorIcons','neutralLabels','hideX','openColor','arcButtons','order','controls','sidebar'];
+    if(c.menuIcon==='native')root.removeAttribute('zfm-menu-icon');
+    else root.setAttribute('zfm-menu-icon',c.menuIcon);
     root.setAttribute('zfm-options',features.filter(k=>c[k]).join(' '));
     set(root,'navTime',c.navTime+'ms');
     set(root,'menuSize',c.menuSize/100);
@@ -426,6 +434,7 @@
     prefs.removeObserver('zfm.',settings);
     cleanup.splice(0).forEach(fn=>fn());
     reset();
+    root.removeAttribute('zfm-menu-icon');
     root.removeAttribute('zfm-options');
     root.removeAttribute('zfm-motion');
     root.removeAttribute('zfm-drag');

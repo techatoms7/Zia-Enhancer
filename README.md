@@ -1,8 +1,8 @@
 # Zia Enhancer
 
-Version **0.2.7** for [Zen Browser](https://zen-browser.app/) and [Zia](https://github.com/z1n-k/zia). Previously called Zen Fluid Motion. The repository has been renamed. The Sine mod ID and existing preference names stay the same for upgrades.
+Version **0.2.8** for [Zen Browser](https://zen-browser.app/) and [Zia](https://github.com/z1n-k/zia). Previously called Zen Fluid Motion. The repository has been renamed. The Sine mod ID stays the same for upgrades.
 
-Essentials and collapsed grid folders grow gently on hover and their icons fade into color. Selected Essentials and open folders retain their color. The open folder stays attached to its panel. The two hover switches are independent. Tab hover size controls tile growth (103% by default, capped at 104%). Icon hover size controls the icon separately. Tile transitions take 1.35 times the motion duration (270 ms by default) with no spring overshoot.
+Essentials and collapsed grid folders grow gently on hover. Zia handles unloaded tab colors. Essential icons keep their original colors during motion. Collapsed folder icons still fade into color on hover. The open folder stays attached to its panel. The two hover switches are independent. Tab hover size controls tile growth (103% by default, capped at 104%). Icon hover size controls the icon separately. Tile transitions take 1.35 times the motion duration (270 ms by default) with no spring overshoot.
 
 ![Zia Enhancer folder illustration](preview.svg)
 
@@ -10,7 +10,7 @@ Essentials and collapsed grid folders grow gently on hover and their icons fade 
 
 ## Install or update
 
-1. Open **Zen Settings → Sine Mods**. If you have Zen Fluid Motion, check for updates and confirm version 0.2.0. Install only one copy.
+1. Open **Zen Settings → Sine Mods**. If you have Zen Fluid Motion, check for updates and confirm version 0.2.8. Install only one copy.
 2. For a new install, review [the browser script](fluid.uc.js) and [styles](chrome.css). Sine requires permission to load JavaScript from unofficial sources. Use the repository field under the marketplace and enter `techatoms7/Zia-Enhancer`.
 3. Restart Zen fully. Keep Zia enabled and the full Arc theme disabled. In **Zia Enhancer → Settings**, choose the features you want.
 4. If you already import the two custom styles in userChrome.css, remove or comment out those imports when enabling the built-in equivalents. The toggles cannot turn off separate copies.
@@ -25,7 +25,7 @@ The script waits for the browser window and the tab strip before starting, ignor
 | --- | --- | --- |
 | Arc-style buttons | On | Zen's built-in arrows and reload glyph replace Zia's custom navigation layers. The stop action remains native. |
 | Menu animation | On | Scale to 115% on hover. |
-| Three-ring Zen logo | Off | Two switches let you show the logo inside the menu, on the button, or both. Enable the menu in Zia first. |
+| Application menu button icon | Three dots | Choose three dots, Zen rings, orbit, compass, sparkle, four squares, menu lines, vertical dots, hexagon or heart. Existing three-ring button users keep their selection. The logo inside the menu has been removed. |
 | Navigation left, menu right | Off | Applies only to single-toolbar mode with the sidebar on the right. |
 | Compact captions | Off | Windows main window, outside compact mode. Uses 20 px controls and 12 px glyphs. |
 | Arc sidebar tint | Off | 25% tint outside compact and private modes. Zen shares this surface with the page margins. |

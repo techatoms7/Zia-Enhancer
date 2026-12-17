@@ -12,24 +12,59 @@
   },
   {
     "type": "checkbox",
-    "label": "Animate the three-dot menu button",
+    "label": "Animate the application menu button",
     "property": "zfm.menuMotion",
     "defaultValue": true,
     "restart": false
   },
   {
-    "type": "checkbox",
-    "label": "Show three-ring Zen logo inside the application menu",
-    "property": "zfm.menuLogo",
-    "defaultValue": false,
-    "restart": false
-  },
-  {
-    "type": "checkbox",
-    "label": "Replace the three dots with the three-ring Zen logo",
-    "property": "zfm.buttonLogo",
-    "defaultValue": false,
-    "restart": false
+    "type": "dropdown",
+    "label": "Application menu button icon",
+    "property": "zfm.menuIcon",
+    "defaultValue": "native",
+    "restart": false,
+    "options": [
+      {
+        "label": "Three dots (default)",
+        "value": "native"
+      },
+      {
+        "label": "Zen · Three rings",
+        "value": "rings"
+      },
+      {
+        "label": "Orbit",
+        "value": "orbit"
+      },
+      {
+        "label": "Compass",
+        "value": "compass"
+      },
+      {
+        "label": "Sparkle",
+        "value": "spark"
+      },
+      {
+        "label": "Four squares",
+        "value": "grid"
+      },
+      {
+        "label": "Menu lines",
+        "value": "bars"
+      },
+      {
+        "label": "Vertical dots",
+        "value": "vertical"
+      },
+      {
+        "label": "Hexagon",
+        "value": "hex"
+      },
+      {
+        "label": "Heart",
+        "value": "heart"
+      }
+    ]
   },
   {
     "type": "checkbox",
@@ -230,7 +265,7 @@
   },
   {
     "type": "checkbox",
-    "label": "Essentials tile hover and icon color fade",
+    "label": "Essentials tile and icon zoom",
     "property": "zfm.essentials",
     "defaultValue": true,
     "restart": false
