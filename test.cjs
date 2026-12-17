@@ -57,7 +57,8 @@ root.setAttribute('zen-sidebar-expanded','true');
 parent.clientWidth=310;
 parent.clientLeft=0;
 parent.getBoundingClientRect=()=>({left:5,width:310});
-const essentials={querySelectorAll:()=>[7,162].map(x=>({getBoundingClientRect:()=>({left:x,right:x+146,width:146,height:42})}))};
+let cellHeight=42;
+const essentials={querySelectorAll:()=>[7,162].map(x=>({getBoundingClientRect:()=>({left:x,right:x+146,top:4,width:146,height:cellHeight})}))};
 const folders=parent.children;
 for(let i=0;i<4;i++){
   const f=new Element('zen-folder');f.label='Design';f.parentElement=parent;
@@ -92,9 +93,9 @@ window.emit('load',env.document);advance();
 assert.equal(folders[0].attrs['zfm-tile'],undefined);
 window.gBrowserInit.delayedStartupFinished=true;
 advance();
-assert.equal(folders[0].attrs['zfm-tile'],'stack');
+assert.equal(folders[0].attrs['zfm-tile'],'inline');
 window.emit('unload',{child:true});advance();
-assert.equal(folders[0].attrs['zfm-tile'],'stack');
+assert.equal(folders[0].attrs['zfm-tile'],'inline');
 assert.equal(root.attrs['zfm-options'],'arcButtons');
 for(const key of ['sidebar','controls','order','menuLogo','buttonLogo','neutralLabels','colorIcons','hideX']){
   overrides['zfm.'+key]=true;change();tick();
@@ -102,6 +103,20 @@ for(const key of ['sidebar','controls','order','menuLogo','buttonLogo','neutralL
 }
 vm.runInNewContext(fs.readFileSync('fluid.uc.js','utf8'),env);tick();
 assert.equal(window.listeners.get('unload').size,1);
+const style=(i,key)=>folders[i].style.get('--zfm-'+key);
+assert.equal(style(0,'h'),'42px');
+assert.equal(style(0,'w'),'146px');
+assert.equal(style(1,'x'),'155px');
+assert.equal(style(1,'reserve'),'51px');
+cellHeight=38;window.emit('resize');tick();assert.equal(style(0,'h'),'38px');
+cellHeight=42;window.emit('resize');tick();
+toggle(1,false);tick(500);assert.equal(style(1,'panel-top'),'47px');
+assert.equal(style(1,'reserve'),'176px');
+toggle(1,true);tick(500);
+overrides['zfm.matchEssentials']=false;overrides['zfm.height']='20';change();tick();
+assert.equal(style(0,'h'),'20px');assert.equal(style(0,'icon'),'16px');
+overrides['zfm.height']='64';change();tick();
+assert.equal(folders[0].attrs['zfm-tile'],'stack');
 toggle(1,false);tick(90);
 const reserve=()=>parseFloat(folders[3].style.get('--zfm-reserve'));
 const before=reserve();assert.ok(before>70&&before<190);

@@ -20,7 +20,8 @@
     "gap":[6,0,20],
     "panelGap":[5,0,16],
     "icon":[26,16,42],
-    "height":[46,32,74],
+    "height":[41,20,74],
+    "matchEssentials":true,
     "labels":true,
     "stack":false,
     "radius":[12,0,22],
@@ -187,10 +188,10 @@
     // Only the connected tile extends through this gutter.
     const bridge=c.panelGap*s.spread;
     const shoulder=h+bridge;
-    set(first,'path','path("'+contour(w,shoulder,s.x,tile,s.depth,s.spread,c.radius)+'")');
+    set(first,'path','path("'+contour(w,shoulder,s.x,tile,s.depth,s.spread,row.radius)+'")');
     set(first,'size',px(shoulder+s.depth));
     set(first,'alpha',s.alpha);
-    set(last,'reserve',px(shoulder+s.depth+c.gap));
+    set(last,'reserve',px(shoulder+s.depth+row.rowGap));
     if(active) {
       set(active,'panel-top',px(shoulder));
       set(active,'depth',px(s.depth));
@@ -234,7 +235,7 @@
     cancelAnimationFrame(row.frame);
     const open=!!active, switching=open && prev && prev!==active;
     const from={...row.state};
-    const x=open?row.items.indexOf(active)*(row.tile+c.gap):from.x;
+    const x=open?row.items.indexOf(active)*(row.tile+row.spacing):from.x;
     if(open && !from.alpha) from.x=x;
     if(switching) from.show=0;
     row.active=active;
@@ -272,13 +273,23 @@
     const origin=frame.left+parent.clientLeft+parseFloat(cs.paddingLeft);
     let best=null;
     for(const section of document.querySelectorAll('.zen-essentials-container')) {
-      const rects=Array.from(section.querySelectorAll('.tabbrowser-tab[zen-essential] > .tab-stack > .tab-background'))
-        .map(el=>el.getBoundingClientRect()).filter(r=>r.width>0 && r.height>0);
+      const cells=Array.from(section.querySelectorAll('.tabbrowser-tab[zen-essential] > .tab-stack > .tab-background'))
+        .map(el=>({el,rect:el.getBoundingClientRect()})).filter(({rect})=>rect.width>0 && rect.height>0);
+      const rects=cells.map(cell=>cell.rect);
       if(!rects.length) continue;
       const left=Math.min(...rects.map(r=>r.left));
       const right=Math.max(...rects.map(r=>r.right));
       const error=Math.abs(left-origin)+Math.abs(right-origin-width);
-      if(error<=24 && (!best || error<best.error)) best={w:right-left,offset:left-origin,error};
+      if(error>24 || (best && best.error<=error)) continue;
+      const top=Math.min(...rects.map(r=>r.top));
+      const first=rects.filter(r=>Math.abs(r.top-top)<1).sort((a,b)=>a.left-b.left);
+      if(!first.length) continue;
+      const spacing=first.length>1?Math.max(0,first[1].left-first[0].right):c.gap;
+      const radius=parseFloat(getComputedStyle(cells[0].el).borderTopLeftRadius);
+      const vertical=parseFloat(getComputedStyle(section).rowGap);
+      best={w:right-left,offset:left-origin,error,cols:first.length,
+        height:first[0].height,spacing,radius:Number.isFinite(radius)?radius:c.radius,
+        rowGap:Number.isFinite(vertical)?vertical:spacing};
     }
     return best||fallback;
   }
@@ -294,22 +305,34 @@
     for(const parent of parents) {
       const cs=getComputedStyle(parent);
       const width=parent.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
-      const {w,offset}=essentialsBounds(parent,width,cs);
-      if(!w || w<2*c.minimum+c.gap) continue;
+      const metrics=essentialsBounds(parent,width,cs);
+      const {w,offset}=metrics;
+      const match=c.matchEssentials && metrics.cols>0;
+      const exact=match && metrics.cols>1;
+      if(!w || (!exact && w<2*c.minimum+c.gap)) continue;
+      const spacing=exact?metrics.spacing:c.gap;
+      const rowGap=match?metrics.rowGap:c.gap;
+      const radius=match?metrics.radius:c.radius;
       const gap=parseFloat(cs.rowGap)||0;
       let run=[];
       function flush() {
         let index=0;
-        for(const n of partition(run.length,w,c)) {
+        if(run.length<2) {run=[];return;}
+        const sizes=exact?Array.from({length:Math.ceil(run.length/metrics.cols)},
+          (_,i)=>Math.min(metrics.cols,run.length-i*metrics.cols)):partition(run.length,w,c);
+        for(const n of sizes) {
           const items=run.slice(index,index+n);
           index+=n;
-          if(n===1) continue;
-          const tile=(w-(n-1)*c.gap)/n;
+          if(!exact && n===1) continue;
+          const cols=exact?metrics.cols:n;
+          const tile=(w-(cols-1)*spacing)/cols;
+          const h=match?metrics.height:c.matchEssentials?parseFloat(cs.getPropertyValue('--zia-essential-height'))||41:c.height;
+          const maxIcon=Math.max(10,Math.min(c.icon,h-4,tile-8));
           ctx.font='12px '+getComputedStyle(header(items[0])).fontFamily;
-          const stack=c.labels && (c.stack || items.some(f=>
-            ctx.measureText(String(f.label||f.getAttribute('label')||'')).width+c.icon+30>tile));
-          const h=Math.max(c.height,c.icon+8)+(stack?18:0);
-          out.push({items,w,offset,gap,tile,h,mode:!c.labels?'icons':stack?'stack':'inline'});
+          const stack=c.labels && h>=34 && (c.stack || items.some(f=>
+            ctx.measureText(String(f.label||f.getAttribute('label')||'')).width+maxIcon+30>tile));
+          const icon=stack?Math.min(maxIcon,h-20):maxIcon;
+          out.push({items,w,offset,gap,tile,h,spacing,rowGap,radius,icon,mode:!c.labels?'icons':stack?'stack':'inline'});
         }
         run=[];
       }
@@ -330,13 +353,13 @@
       set(f,'row-width',px(row.w));
       set(f,'offset',px(row.offset));
       set(f,'margin',px(j===row.items.length-1?0:-row.gap));
-      set(f,'x',px(j*(row.tile+c.gap)));
+      set(f,'x',px(j*(row.tile+row.spacing)));
       set(f,'w',px(row.tile));
       set(f,'h',px(row.h));
-      set(f,'radius',px(c.radius));
+      set(f,'radius',px(row.radius));
       set(f,'dir',row.mode==='stack'?'column':'row');
       set(f,'font',row.mode==='stack'?'11px':'12px');
-      set(f,'icon',px(Math.min(c.icon,row.tile-8)));
+      set(f,'icon',px(row.icon));
     });
   }
   const watched=new Set();
@@ -348,7 +371,7 @@
       const next=plans();
       const same=next.length===rows.length && next.every((r,i)=>{
         const old=rows[i];
-        return r.w===old.w && r.offset===old.offset && r.mode===old.mode && r.gap===old.gap &&
+        return ['w','offset','mode','gap','tile','h','spacing','rowGap','radius','icon'].every(k=>r[k]===old[k]) &&
           r.items.length===old.items.length && r.items.every((f,j)=>old.items[j]===f);
       });
       if(!same) {reset(); rows=next; rows.forEach(init);}

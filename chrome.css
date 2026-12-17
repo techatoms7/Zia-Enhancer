@@ -443,3 +443,16 @@
   &[zia-folder-color="orange"] { --zfm-icon-color: var(--zia-fc-orange,#c95125); }
   &[zia-folder-color="white"] { --zfm-icon-color: var(--zia-fc-white,#fbfbfb); }
 }
+
+:root#main-window #tabbrowser-tabs#tabbrowser-tabs zen-folder[zfm-tile] > .tab-group-label-container {
+  corner-shape: var(--zia-squircle,round) !important;
+  & > .tab-group-folder-icon, & > .tab-group-folder-icon svg {
+    min-height:0 !important;
+    max-height:var(--zfm-icon) !important;
+  }
+  & > .tab-group-folder-icon > .zia-fi { font-size:min(17px,var(--zfm-icon)) !important; }
+}
+:root#main-window #tabbrowser-tabs#tabbrowser-tabs zen-folder[zfm-tile="stack"] > .tab-group-label-container {
+  gap:2px !important;
+  & > label.tab-group-label { line-height:14px !important; min-height:0 !important; }
+}

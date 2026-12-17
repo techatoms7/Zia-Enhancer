@@ -1,10 +1,10 @@
 # Zia Enhancer
 
-Version **0.2.1** for [Zen Browser](https://zen-browser.app/) and [Zia](https://github.com/z1n-k/zia). Previously called Zen Fluid Motion. The repository, mod ID and existing preference names stay the same for upgrades.
+Version **0.2.2** for [Zen Browser](https://zen-browser.app/) and [Zia](https://github.com/z1n-k/zia). Previously called Zen Fluid Motion. The repository, mod ID and existing preference names stay the same for upgrades.
 
 ![Zia Enhancer folder illustration](preview.svg)
 
-The grid follows the visible edges of Essentials. Folder icons, names and chevrons align as a group. Adjust the space below neighboring tiles from 0 to 16 px without breaking the connection to the open folder.
+**Match Essentials dimensions and spacing** is on by default. The grid uses visible Essentials to set its columns, height, gaps and corner radius. A short final row keeps the same tile width. With only one visible Essential the grid matches its height and uses adaptive columns. Without Essentials it uses the Zia height or 41 px. Folder icons, names and chevrons align as a group. Adjust the space below neighboring tiles from 0 to 16 px without breaking the connection to the open folder.
 
 ## Install or update
 
@@ -39,7 +39,7 @@ Opening a folder unfolds a connected full-width panel. Only one folder per row c
 - **Icon color** defaults to monochrome. Turn on folder colors to use Zia's swatches. Standalone custom icons use their silhouette in the chosen color.
 - **Neutral labels** and **Hide the folder ×** work independently of the grid. The latter preserves the unload button.
 - **Grid background** follows Zia's Essentials surface, open or closed. Enable the optional color tint for expanded folders. The script limits tint against a light or dark base and chooses matching foreground colors. Colored website icons retain their artwork and get a contrasting shadow.
-- **Sizing** defaults to four columns, 65 px minimum width, 6 px tile gap, 5 px below neighboring tiles, 26 px icons, 46 px base height and 12 px corners.
+- **Manual sizing** supports 20–74 px height. Turn off matching to use it. Defaults are four columns, 65 px minimum width, 6 px tile gap, 5 px below neighboring tiles, 26 px icons, 41 px height and 12 px corners.
 - **Timing** defaults to 430 ms opening, 340 ms closing and 370 ms switching. Enter plain numbers without units.
 
 ## Other motion

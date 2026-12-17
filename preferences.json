@@ -106,6 +106,13 @@
     "restart": false
   },
   {
+    "type": "checkbox",
+    "label": "Match Essentials dimensions and spacing (turn off for manual sizing)",
+    "property": "zfm.matchEssentials",
+    "defaultValue": true,
+    "restart": false
+  },
+  {
     "type": "string",
     "label": "Maximum columns (2–6)",
     "property": "zfm.columns",
@@ -142,9 +149,9 @@
   },
   {
     "type": "string",
-    "label": "Tile height in px before stacked labels (32–74)",
+    "label": "Manual tile height in px (20–74)",
     "property": "zfm.height",
-    "defaultValue": "46",
+    "defaultValue": "41",
     "restart": false
   },
   {
