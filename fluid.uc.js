@@ -1,0 +1,298 @@
+// Zen Fluid Motion. No reparenting, remote imports or persistent tab data.
+(() => {
+  "use strict";
+  const schema = {"grid":true,
+    "columns":[4,2,6],
+    "minimum":[65,44,180],
+    "gap":[6,0,20],
+    "icon":[26,16,42],
+    "height":[46,32,74],
+    "labels":true,
+    "stack":false,
+    "radius":[12,0,22],
+    "tint":[21,0,80],
+    "open":[430,0,1400],
+    "close":[340,0,1400],
+    "switch":[370,0,1400],
+    "motion":true,
+    "tabs":true,
+    "pinned":true,
+    "essentials":true,
+    "tools":true,
+    "navigation":true,
+    "folders":true,
+    "spaces":true,
+    "buttons":true,
+    "press":true,
+    "spring":true,
+    "speed":[200,0,1000],
+    "zoom":[110,100,150],
+    "tabZoom":[103,100,110],
+    "closeZoom":[120,100,150],
+    "pressed":[92,75,100],
+    "travel":[2,0,8],
+    "tilt":[15,0,90],
+    "reduce":true};
+  const clamp = (x, lo=0, hi=1) => Math.min(hi, Math.max(lo,x));
+  const mix = (a,b,p) => a+(b-a)*p;
+  const smooth = t => t*t*(3-2*t);
+  function partition(count,width,c) {
+    const cols = Math.min(c.columns,Math.floor((width+c.gap)/(c.minimum+c.gap)));
+    if (count < 2 || cols < 2) return [];
+    const n = Math.ceil(count/cols);
+    return Array.from({length:n},(_,i)=>Math.floor(count/n)+Number(i<count%n));
+  }
+  // A single silhouette. Both shoulders disappear as the drawer contracts.
+  function contour(width, head, x, tile, depth, spread, radius) {
+    const a=x, b=x+tile, l=a*(1-spread), r=mix(b,width,spread), y=head+depth;
+    const t=Math.min(radius,head/2,tile/2);
+    const left=Math.min(t,(a-l)/2,depth/2), right=Math.min(t,(r-b)/2,depth/2);
+    const bottom=Math.min(t,depth-Math.max(left,right));
+    if(depth<0.5 || spread<0.001)
+      return 'M'+(a+t)+' 0 H'+(b-t)+' Q'+b+' 0 '+b+' '+t+' V'+(y-t)+' Q'+b+' '+y+' '+(b-t)+' '+y+' H'+(a+t)+' Q'+a+' '+y+' '+a+' '+(y-t)+' V'+t+' Q'+a+' 0 '+(a+t)+' 0 Z';
+    return [
+      'M',a+t,0,'H',b-t,'Q',b,0,b,t,'V',head-right,
+      'Q',b,head,b+right,head,'H',r-right,'Q',r,head,r,head+right,
+      'V',y-bottom,'Q',r,y,r-bottom,y,'H',l+bottom,'Q',l,y,l,y-bottom,
+      'V',head+left,'Q',l,head,l+left,head,'H',a-left,
+      'Q',a,head,a,head-left,'V',t,'Q',a,0,a+t,0,'Z'
+    ].join(' ');
+  }
+  if (typeof window === 'undefined') {
+    if (typeof module !== 'undefined') module.exports={partition,contour,schema};
+    return;
+  }
+  const root=document.documentElement;
+  if (root.hasAttribute('zen-little-window') && root.getAttribute('zen-little-window')==='true') return;
+  window.__zfmStop?.();
+  const prefs=Services.prefs;
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const set=(el,k,v)=>el.style.setProperty('--zfm-'+k,String(v));
+  const px=n=>n+'px';
+  const header=f=>f.querySelector(':scope > .tab-group-label-container');
+  const body=f=>f.querySelector(':scope > .tab-group-container');
+  const ctx=document.createElementNS('http://www.w3.org/1999/xhtml','canvas').getContext('2d');
+  let rows=[], c={}, queued=0, stopped=false, preferred=null;
+  const cleanup = [];
+  function listen(el,name,fn) {
+    el.addEventListener(name,fn,true);
+    cleanup.push(()=>el.removeEventListener(name,fn,true));
+  }
+  function settings() {
+    for(const [key,s] of Object.entries(schema)) {
+      const name='zfm.'+key;
+      if(typeof s==='boolean') c[key]=prefs.getBoolPref(name,s);
+      else {
+        const [fallback,min,max]=s;
+        const raw=prefs.getPrefType(name)===64?String(prefs.getIntPref(name)):prefs.getStringPref(name,'');
+        c[key]=raw.trim() && Number.isFinite(Number(raw))?clamp(Math.round(Number(raw)),min,max):fallback;
+      }
+    }
+    c.quiet=c.reduce && reduced.matches;
+    root.setAttribute('zfm-motion', c.motion&&!c.quiet ?
+      ['tabs','pinned','essentials','tools','navigation','folders','spaces','buttons','press'].filter(k=>c[k]).join(' '):'');
+    for(const k of ['zoom','tabZoom','pressed','closeZoom']) set(root,k,c[k]/100);
+    set(root,'speed',c.speed+'ms');
+    set(root,'curve',c.spring?'cubic-bezier(.22,.88,.29,1.45)':'ease-out');
+    set(root,'travel',px(c.travel));
+    set(root,'tilt',c.tilt+'deg');
+    reset();
+    schedule();
+  }
+
+  function clearTile(f) {
+    f.removeAttribute('zfm-tile');
+    f.removeAttribute('zfm-base');
+    for(const k of Array.from(f.style)) if(k.startsWith('--zfm-')) f.style.removeProperty(k);
+  }
+  function reset() {
+    for(const row of rows) {
+      cancelAnimationFrame(row.frame);
+      row.items.forEach(clearTile);
+    }
+    rows=[];
+  }
+  function draw(row) {
+    const {items,w,h,tile,state:s,active}=row;
+    const first=items[0], last=items.at(-1);
+    set(first,'path','path("'+contour(w,h,s.x,tile,s.depth,s.spread,c.radius)+'")');
+    set(first,'size',px(h+s.depth));
+    set(first,'alpha',s.alpha);
+    set(last,'reserve',px(h+s.depth+c.gap));
+    if(active) {
+      set(active,'depth',px(s.depth));
+      set(active,'show',s.show);
+    }
+  }
+  function move(row,active,depth) {
+    const prev=row.active;
+    if(row.ready && prev===active) {
+      if(Math.abs(row.goal-depth)<0.5) return;
+      row.goal=depth;
+      if(row.running) return;
+    }
+    cancelAnimationFrame(row.frame);
+    const open=!!active, switching=open && prev && prev!==active;
+    const from={...row.state};
+    const x=open?row.items.indexOf(active)*(row.tile+c.gap):from.x;
+    if(open && !from.alpha) from.x=x;
+    if(switching) from.show=0;
+    row.active=active;
+    row.goal=depth;
+    for(const f of row.items) {
+      set(f,'idle',f===active?'transparent':'color-mix(in srgb, currentColor 5%, transparent)');
+      if(f!==active) {set(f,'show',0);set(f,'depth','0px');}
+    }
+    if(open) {
+      const cs=getComputedStyle(header(active).querySelector('.tab-group-folder-icon') || active);
+      const swatch=['--zia-folder-swatch','--zia-group-swatch','--tab-group-background-color','--zen-folder-front-bgcolor','--zen-primary-color']
+        .map(k=>cs.getPropertyValue(k).trim()).find(v=>v && v!=='transparent' && CSS.supports('color',v)) || 'AccentColor';
+      set(row.items[0],'color-time',(switching&&!c.quiet?c.switch:0)+'ms');
+      set(row.items[0],'fill','color-mix(in srgb, '+swatch+' '+c.tint+'%, transparent)');
+    }
+    const ms=!row.ready || c.quiet || prev===active?0:switching?c.switch:open?c.open:c.close;
+    row.ready=true;
+    row.running=true;
+    const start=performance.now();
+    function frame(now) {
+      const t=ms?clamp((now-start)/ms):1;
+      const p=smooth(t), growth=open?1-(1-t)**3:p;
+      row.state={
+        x:mix(from.x,x,p), depth:mix(from.depth,row.goal,growth),
+        spread:mix(from.spread,Number(open),open?1-(1-t)**4:p),
+        alpha:mix(from.alpha,Number(open),open?smooth(clamp(t*3)):smooth(clamp((t-.55)/.45))),
+        show:mix(from.show,Number(open),smooth(clamp((t-.08)*1.35)))
+      };
+      draw(row);
+      if(t<1) row.frame=requestAnimationFrame(frame);
+      else row.running=false;
+    }
+    frame(start);
+  }
+
+  // Use only adjacent visible top-level folders. A normal pin breaks a run.
+  function plans() {
+    if(!c.grid || root.getAttribute('zen-sidebar-expanded')!=='true') return [];
+    const out=[];
+    const parents=new Set();
+    for(const f of document.querySelectorAll('#tabbrowser-tabs zen-folder')) {
+      if(!f.parentElement.closest('zen-folder,tab-group,.tab-group-container')) parents.add(f.parentElement);
+    }
+    for(const parent of parents) {
+      const cs=getComputedStyle(parent);
+      const w=parent.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+      if(!w || w<2*c.minimum+c.gap) continue;
+      const gap=parseFloat(cs.rowGap)||0;
+      let run=[];
+      function flush() {
+        let index=0;
+        for(const n of partition(run.length,w,c)) {
+          const items=run.slice(index,index+n);
+          index+=n;
+          if(n===1) continue;
+          const tile=(w-(n-1)*c.gap)/n;
+          ctx.font='12px '+getComputedStyle(header(items[0])).fontFamily;
+          const stack=c.labels && (c.stack || items.some(f=>
+            ctx.measureText(String(f.label||f.getAttribute('label')||'')).width+c.icon+20>tile));
+          const h=Math.max(c.height,c.icon+8)+(stack?18:0);
+          out.push({items,w,gap,tile,h,mode:!c.labels?'icons':stack?'stack':'inline'});
+        }
+        run=[];
+      }
+      for(const f of parent.children) {
+        if(f.hidden || getComputedStyle(f).display==='none') continue;
+        if(f.localName==='zen-folder' && header(f) && body(f)) run.push(f);
+        else flush();
+      }
+      flush();
+    }
+    return out;
+  }
+  function init(row) {
+    row.state={x:0,depth:0,spread:0,alpha:0,show:0};
+    row.items.forEach((f,j)=>{
+      f.setAttribute('zfm-tile',row.mode);
+      f.toggleAttribute('zfm-base',j===0);
+      set(f,'margin',px(j===row.items.length-1?0:-row.gap));
+      set(f,'x',px(j*(row.tile+c.gap)));
+      set(f,'w',px(row.tile));
+      set(f,'h',px(row.h));
+      set(f,'radius',px(c.radius));
+      set(f,'dir',row.mode==='stack'?'column':'row');
+      set(f,'font',row.mode==='stack'?'11px':'12px');
+      set(f,'icon',px(Math.min(c.icon,row.tile-8)));
+    });
+  }
+  const watched=new Set();
+  const resize=new ResizeObserver(()=>schedule());
+  function sync() {
+    queued=0;
+    if(stopped) return;
+    try {
+      const next=plans();
+      const same=next.length===rows.length && next.every((r,i)=>{
+        const old=rows[i];
+        return r.w===old.w && r.mode===old.mode && r.gap===old.gap &&
+          r.items.length===old.items.length && r.items.every((f,j)=>old.items[j]===f);
+      });
+      if(!same) {reset(); rows=next; rows.forEach(init);}
+      const watch=new Set();
+      const bar=document.getElementById('navigator-toolbox');
+      if(bar && c.grid) watch.add(bar);
+      for(const row of rows) {
+        const open=row.items.filter(f=>!f.hasAttribute('collapsed'));
+        const active=open.includes(preferred)?preferred:open.includes(row.active)?row.active:open[0];
+        for(const f of open) if(f!==active) f.collapsed=true;
+        const panel=active && body(active);
+        if(panel) watch.add(panel);
+        const depth=panel?Math.max(panel.scrollHeight,panel.offsetHeight,10):0;
+        move(row,active,depth);
+      }
+      for(const el of watched) if(!watch.has(el)) {resize.unobserve(el);watched.delete(el);}
+      for(const el of watch) if(!watched.has(el)) {resize.observe(el);watched.add(el);}
+      preferred=null;
+    } catch(error) {
+      reset();
+      console.error('[Zen Fluid Motion] Native layout restored',error);
+    }
+  }
+  function schedule() {
+    if(!queued && !stopped) queued=requestAnimationFrame(sync);
+  }
+  const observer=new MutationObserver(records=>{
+    if(!c.grid) return;
+    let needed=false;
+    for(const r of records) {
+      const el=r.target;
+      if(r.attributeName==='collapsed' && el.localName==='zen-folder' && !el.hasAttribute('collapsed')) preferred=el;
+      if((el===root && r.attributeName==='zen-sidebar-expanded') || el.localName==='zen-folder' || el.localName==='zen-workspace' ||
+        el.closest?.('zen-folder') || (r.type==='childList' &&
+          [...r.addedNodes,...r.removedNodes].some(n=>n.matches?.('zen-folder,zen-workspace,.tabbrowser-tab')||n.querySelector?.('zen-folder')))) needed=true;
+    }
+    if(needed) schedule();
+  });
+  function stop() {
+    stopped=true;
+    observer.disconnect();
+    resize.disconnect();
+    cancelAnimationFrame(queued);
+    prefs.removeObserver('zfm.',settings);
+    cleanup.splice(0).forEach(fn=>fn());
+    reset();
+    root.removeAttribute('zfm-motion');
+    root.removeAttribute('zfm-drag');
+    for(const k of Array.from(root.style)) if(k.startsWith('--zfm-')) root.style.removeProperty(k);
+    delete window.__zfmStop;
+  }
+  window.__zfmStop=stop;
+  listen(window,'unload',stop);
+  listen(window,'resize',schedule);
+  listen(reduced,'change',settings);
+  listen(window,'dragstart',()=>root.setAttribute('zfm-drag',''));
+  for(const event of ['dragend','drop','blur']) listen(window,event,()=>root.removeAttribute('zfm-drag'));
+  for(const event of ['ZenWorkspaceChanged','TabSelect','TabMove','load']) listen(window,event,schedule);
+  prefs.addObserver('zfm.',settings);
+  observer.observe(root,{childList:true,subtree:true,attributes:true,
+    attributeFilter:['collapsed','hidden','label','active','zen-sidebar-expanded','zen-workspace-id','zia-folder-color']});
+  settings();
+})();

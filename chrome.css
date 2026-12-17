@@ -1,0 +1,166 @@
+/* Layout is opt-in on each measured native folder. Only the last sibling
+   reserves vertical space. Neither tabs nor their labels change parents. */
+:root#main-window #tabbrowser-tabs zen-folder[zfm-tile]:not(#zfm-unused) {
+  display: block !important;
+  position: relative !important;
+  box-sizing: border-box !important;
+  flex: none !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: var(--zfm-reserve, 0px) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 0 var(--zfm-margin, 0px) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+  clip-path: none !important;
+  pointer-events: none !important;
+  transition: none !important;
+  &::before, &::after { content: none !important; }
+  &[zfm-base]::before {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    inset: 0 0 auto !important;
+    width: 100% !important;
+    height: var(--zfm-size) !important;
+    clip-path: var(--zfm-path) !important;
+    background-color: var(--zfm-fill) !important;
+    background-image: none !important;
+    opacity: var(--zfm-alpha) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    transform: none !important;
+    transition: background-color var(--zfm-color-time) ease !important;
+    pointer-events: none !important;
+    z-index: 0 !important;
+  }
+  & > .tab-group-label-container {
+    position: absolute !important;
+    inset: 0 auto auto var(--zfm-x) !important;
+    width: var(--zfm-w) !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: var(--zfm-h) !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 2px 4px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    border-radius: var(--zfm-radius) !important;
+    background: var(--zfm-idle) !important;
+    display: flex !important;
+    flex-direction: var(--zfm-dir) !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    overflow: hidden !important;
+    pointer-events: auto !important;
+    z-index: 2 !important;
+    &:hover { box-shadow: inset 0 0 0 100px #8881 !important; }
+    &::before, &::after { content: none !important; }
+    & > :is(label,.tab-group-label) {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      width: auto !important;
+      flex: 0 1 auto !important;
+      font-size: var(--zfm-font) !important;
+      background: transparent !important;
+      text-align: center !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+    & .tab-group-folder-icon, & .tab-group-folder-icon svg {
+      width: var(--zfm-icon) !important;
+      height: var(--zfm-icon) !important;
+      min-width: var(--zfm-icon) !important;
+      flex: none !important;
+      margin: 0 !important;
+    }
+  }
+  &[zfm-tile="icons"] > .tab-group-label-container > :is(label,.tab-group-label) { display: none !important; }
+  & > .tab-group-container {
+    position: absolute !important;
+    inset: var(--zfm-h) 0 auto !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 5px !important;
+    margin: 0 !important;
+    background: transparent !important;
+    pointer-events: auto !important;
+    z-index: 1 !important;
+    clip-path: inset(0 0 max(0px, 100% - var(--zfm-depth, 0px)) 0) !important;
+    opacity: var(--zfm-show, 0) !important;
+    transition: none !important;
+    &::after { content: none !important; }
+  }
+  & > .tab-group-overflow-count-container { display: none !important; }
+  & > .tab-group-container > .tabbrowser-tab { margin-inline-start: 0 !important; }
+  & > .tab-group-label-container > :is(.tab-reset-button,.zia-folder-close) {
+    position: absolute !important;
+    top: 2px !important;
+    inset-inline-end: 2px !important;
+    margin: 0 !important;
+  }
+  & > .tab-group-label-container > .tab-reset-button { inset-inline-end: auto !important; inset-inline-start: 2px !important; }
+  &[collapsed] > .tab-group-container { visibility: hidden !important; pointer-events: none !important; }
+}
+
+:root[zfm-motion~="tabs"]:not([zfm-drag]) .tabbrowser-tab:not([pinned],[zen-essential],[closing]) > .tab-stack {
+  transition: scale var(--zfm-speed) var(--zfm-curve), translate var(--zfm-speed) var(--zfm-curve), rotate var(--zfm-speed) var(--zfm-curve) !important;
+}
+:root[zfm-motion~="tabs"]:not([zfm-drag]) .tabbrowser-tab:not([pinned],[zen-essential],[closing]):hover > .tab-stack { scale: var(--zfm-tabZoom) !important; }
+:root[zfm-motion~="tabs"]:not([zfm-drag])[zfm-motion~="press"] .tabbrowser-tab:not([pinned],[zen-essential],[closing]):active > .tab-stack { scale: var(--zfm-pressed) !important; }
+
+:root[zfm-motion~="pinned"]:not([zfm-drag]) .tabbrowser-tab[pinned]:not([zen-essential],[closing]) > .tab-stack {
+  transition: scale var(--zfm-speed) var(--zfm-curve), translate var(--zfm-speed) var(--zfm-curve), rotate var(--zfm-speed) var(--zfm-curve) !important;
+}
+:root[zfm-motion~="pinned"]:not([zfm-drag]) .tabbrowser-tab[pinned]:not([zen-essential],[closing]):hover > .tab-stack { scale: var(--zfm-tabZoom) !important; }
+:root[zfm-motion~="pinned"]:not([zfm-drag])[zfm-motion~="press"] .tabbrowser-tab[pinned]:not([zen-essential],[closing]):active > .tab-stack { scale: var(--zfm-pressed) !important; }
+
+:root[zfm-motion~="essentials"]:not([zfm-drag]) .tabbrowser-tab[zen-essential] .tab-icon-stack {
+  transition: scale var(--zfm-speed) var(--zfm-curve), translate var(--zfm-speed) var(--zfm-curve), rotate var(--zfm-speed) var(--zfm-curve) !important;
+}
+:root[zfm-motion~="essentials"]:not([zfm-drag]) .tabbrowser-tab[zen-essential]:hover .tab-icon-stack { scale: var(--zfm-zoom) !important; }
+:root[zfm-motion~="essentials"]:not([zfm-drag])[zfm-motion~="press"] .tabbrowser-tab[zen-essential]:active .tab-icon-stack { scale: var(--zfm-pressed) !important; }
+
+:root[zfm-motion~="tools"]:not([zfm-drag]) #navigator-toolbox toolbarbutton:not([disabled],#back-button,#forward-button,#reload-button,.tab-close-button,.titlebar-button) > .toolbarbutton-icon {
+  transition: scale var(--zfm-speed) var(--zfm-curve), translate var(--zfm-speed) var(--zfm-curve), rotate var(--zfm-speed) var(--zfm-curve) !important;
+}
+:root[zfm-motion~="tools"]:not([zfm-drag]) #navigator-toolbox toolbarbutton:not([disabled],#back-button,#forward-button,#reload-button,.tab-close-button,.titlebar-button):hover > .toolbarbutton-icon { scale: var(--zfm-zoom) !important; }
+:root[zfm-motion~="tools"]:not([zfm-drag])[zfm-motion~="press"] #navigator-toolbox toolbarbutton:not([disabled],#back-button,#forward-button,#reload-button,.tab-close-button,.titlebar-button):active > .toolbarbutton-icon { scale: var(--zfm-pressed) !important; }
+
+:root[zfm-motion~="navigation"]:not([zfm-drag]) :is(#back-button,#forward-button,#reload-button):not([disabled]) .toolbarbutton-icon {
+  transition: scale var(--zfm-speed) var(--zfm-curve), translate var(--zfm-speed) var(--zfm-curve), rotate var(--zfm-speed) var(--zfm-curve) !important;
+}
+:root[zfm-motion~="navigation"]:not([zfm-drag]) :is(#back-button,#forward-button,#reload-button):not([disabled]):hover .toolbarbutton-icon { scale: var(--zfm-zoom) !important; }
+:root[zfm-motion~="navigation"]:not([zfm-drag])[zfm-motion~="press"] :is(#back-button,#forward-button,#reload-button):not([disabled]):active .toolbarbutton-icon { scale: var(--zfm-pressed) !important; }
+
+:root[zfm-motion~="folders"]:not([zfm-drag]) zen-folder > .tab-group-label-container .tab-group-folder-icon {
+  transition: scale var(--zfm-speed) var(--zfm-curve), translate var(--zfm-speed) var(--zfm-curve), rotate var(--zfm-speed) var(--zfm-curve) !important;
+}
+:root[zfm-motion~="folders"]:not([zfm-drag]) zen-folder > .tab-group-label-container:hover .tab-group-folder-icon { scale: var(--zfm-zoom) !important; }
+:root[zfm-motion~="folders"]:not([zfm-drag])[zfm-motion~="press"] zen-folder > .tab-group-label-container:active .tab-group-folder-icon { scale: var(--zfm-pressed) !important; }
+
+:root[zfm-motion~="spaces"]:not([zfm-drag]) :is(.zen-workspace-icon,.zen-workspace-button,.zen-workspace-indicator-icon) {
+  transition: scale var(--zfm-speed) var(--zfm-curve), translate var(--zfm-speed) var(--zfm-curve), rotate var(--zfm-speed) var(--zfm-curve) !important;
+}
+:root[zfm-motion~="spaces"]:not([zfm-drag]) :is(.zen-workspace-icon,.zen-workspace-button,.zen-workspace-indicator-icon):hover { scale: var(--zfm-zoom) !important; }
+:root[zfm-motion~="spaces"]:not([zfm-drag])[zfm-motion~="press"] :is(.zen-workspace-icon,.zen-workspace-button,.zen-workspace-indicator-icon):active { scale: var(--zfm-pressed) !important; }
+
+:root[zfm-motion~="buttons"]:not([zfm-drag]) .tab-close-button {
+  transition: scale var(--zfm-speed) var(--zfm-curve), translate var(--zfm-speed) var(--zfm-curve), rotate var(--zfm-speed) var(--zfm-curve) !important;
+}
+:root[zfm-motion~="buttons"]:not([zfm-drag]) .tab-close-button:hover { scale: var(--zfm-closeZoom) !important; }
+:root[zfm-motion~="buttons"]:not([zfm-drag])[zfm-motion~="press"] .tab-close-button:active { scale: var(--zfm-pressed) !important; }
+
+:root[zfm-motion~="navigation"]:not([zfm-drag]) {
+  & #back-button:not([disabled]):hover .toolbarbutton-icon { translate: calc(-1 * var(--zfm-travel)) 0 !important; }
+  & #forward-button:not([disabled]):hover .toolbarbutton-icon { translate: var(--zfm-travel) 0 !important; }
+  & #reload-button:hover .toolbarbutton-icon { rotate: var(--zfm-tilt) !important; }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "zen-fluid-motion",
+  "name": "Zen Fluid Motion",
+  "description": "Adaptive Fluid Grid Folders and independently adjustable tab and icon motion for Zen and Zia.",
+  "author": "techatoms7",
+  "version": "0.1.0",
+  "updatedAt": "2026-12-17T00:00:00Z",
+  "homepage": "https://github.com/techatoms7/zen-fluid-motion",
+  "readme": "https://raw.githubusercontent.com/techatoms7/zen-fluid-motion/main/README.md",
+  "image": "https://raw.githubusercontent.com/techatoms7/zen-fluid-motion/main/preview.svg",
+  "style": {
+    "chrome": "chrome.css"
+  },
+  "scripts": {
+    "fluid.uc.js": {
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    }
+  },
+  "preferences": "preferences.json",
+  "tags": [
+    "chrome",
+    "layout"
+  ],
+  "fork": [
+    "zen"
+  ]
+}

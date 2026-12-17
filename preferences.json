@@ -1,0 +1,238 @@
+[
+  {
+    "type": "separator",
+    "label": "Fluid Grid Folders"
+  },
+  {
+    "type": "checkbox",
+    "label": "Enable Fluid Grid Folders",
+    "property": "zfm.grid",
+    "defaultValue": true,
+    "restart": false
+  },
+  {
+    "type": "string",
+    "label": "Maximum columns (2–6)",
+    "property": "zfm.columns",
+    "defaultValue": "4",
+    "restart": false
+  },
+  {
+    "type": "string",
+    "label": "Minimum tile width in px (44–180)",
+    "property": "zfm.minimum",
+    "defaultValue": "65",
+    "restart": false
+  },
+  {
+    "type": "string",
+    "label": "Tile gap in px (0–20)",
+    "property": "zfm.gap",
+    "defaultValue": "6",
+    "restart": false
+  },
+  {
+    "type": "string",
+    "label": "Folder icon size in px (16–42)",
+    "property": "zfm.icon",
+    "defaultValue": "26",
+    "restart": false
+  },
+  {
+    "type": "string",
+    "label": "Tile height in px before stacked labels (32–74)",
+    "property": "zfm.height",
+    "defaultValue": "46",
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Show adaptive labels",
+    "property": "zfm.labels",
+    "defaultValue": true,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Always put labels below icons",
+    "property": "zfm.stack",
+    "defaultValue": false,
+    "restart": false
+  },
+  {
+    "type": "string",
+    "label": "Corner radius in px (0–22)",
+    "property": "zfm.radius",
+    "defaultValue": "12",
+    "restart": false
+  },
+  {
+    "type": "string",
+    "label": "Folder color strength in % (0–80)",
+    "property": "zfm.tint",
+    "defaultValue": "21",
+    "restart": false
+  },
+  {
+    "type": "string",
+    "label": "Expand time in ms (0–1400)",
+    "property": "zfm.open",
+    "defaultValue": "430",
+    "restart": false
+  },
+  {
+    "type": "string",
+    "label": "Collapse time in ms (0–1400)",
+    "property": "zfm.close",
+    "defaultValue": "340",
+    "restart": false
+  },
+  {
+    "type": "string",
+    "label": "Switch time in ms (0–1400)",
+    "property": "zfm.switch",
+    "defaultValue": "370",
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Arc-inspired motion"
+  },
+  {
+    "type": "checkbox",
+    "label": "Enable icon and tab motion",
+    "property": "zfm.motion",
+    "defaultValue": true,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Regular tab hover",
+    "property": "zfm.tabs",
+    "defaultValue": true,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Pinned tab hover",
+    "property": "zfm.pinned",
+    "defaultValue": true,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Essentials icon zoom",
+    "property": "zfm.essentials",
+    "defaultValue": true,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Toolbar icon zoom",
+    "property": "zfm.tools",
+    "defaultValue": true,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Directional arrows and reload tilt",
+    "property": "zfm.navigation",
+    "defaultValue": true,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Folder icon hover",
+    "property": "zfm.folders",
+    "defaultValue": true,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Workspace icons",
+    "property": "zfm.spaces",
+    "defaultValue": true,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Tab close button zoom",
+    "property": "zfm.buttons",
+    "defaultValue": true,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Press feedback",
+    "property": "zfm.press",
+    "defaultValue": true,
+    "restart": false
+  },
+  {
+    "type": "checkbox",
+    "label": "Spring easing",
+    "property": "zfm.spring",
+    "defaultValue": true,
+    "restart": false
+  },
+  {
+    "type": "string",
+    "label": "Transition time in ms (0–1000)",
+    "property": "zfm.speed",
+    "defaultValue": "200",
+    "restart": false
+  },
+  {
+    "type": "string",
+    "label": "Icon hover size in % (100–150)",
+    "property": "zfm.zoom",
+    "defaultValue": "110",
+    "restart": false
+  },
+  {
+    "type": "string",
+    "label": "Tab hover size in % (100–110)",
+    "property": "zfm.tabZoom",
+    "defaultValue": "103",
+    "restart": false
+  },
+  {
+    "type": "string",
+    "label": "Close button size in % (100–150)",
+    "property": "zfm.closeZoom",
+    "defaultValue": "120",
+    "restart": false
+  },
+  {
+    "type": "string",
+    "label": "Pressed size in % (75–100)",
+    "property": "zfm.pressed",
+    "defaultValue": "92",
+    "restart": false
+  },
+  {
+    "type": "string",
+    "label": "Arrow movement in px (0–8)",
+    "property": "zfm.travel",
+    "defaultValue": "2",
+    "restart": false
+  },
+  {
+    "type": "string",
+    "label": "Reload tilt in degrees (0–90)",
+    "property": "zfm.tilt",
+    "defaultValue": "15",
+    "restart": false
+  },
+  {
+    "type": "separator",
+    "label": "Accessibility"
+  },
+  {
+    "type": "checkbox",
+    "label": "Respect system reduced motion for both features",
+    "property": "zfm.reduce",
+    "defaultValue": true,
+    "restart": false
+  }
+]

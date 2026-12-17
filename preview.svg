@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360">
+<rect width="720" height="360" rx="24" fill="#201e2e"/>
+<g font-family="Segoe UI, sans-serif" fill="#f4efff">
+<text x="42" y="142" font-size="21" fill="#c3adff">ZEN</text><text x="40" y="194" font-size="42" font-weight="600">Fluid Motion</text>
+<text x="42" y="235" font-size="17">Adaptive folders · Tab effects</text>
+<path fill="#534174" d="M446 86q0-12 12-12h54q12 0 12 12v48q0 10 10 10h108q14 0 14 14v104q0 14-14 14H378q-14 0-14-14V158q0-14 14-14h58q10 0 10-10Z"/>
+<path id="folder" fill="#94c8ff" d="M385 94h17l5 6h21v26h-43z"/>
+<path fill="#ceb5ff" d="M463 94h17l5 6h21v26h-43z"/>
+<path fill="#88dbbb" d="M541 94h17l5 6h21v26h-43z"/>
+<path fill="#ffb689" d="M609 94h17l5 6h21v26h-43z"/>
+<rect x="374" y="154" width="272" height="35" rx="8" fill="#ffffff" fill-opacity=".12"/>
+<g font-size="16"><text x="410" y="177">Design system</text><text x="410" y="214">Color palettes</text><text x="410" y="251">Inspiration</text></g>
+<circle cx="391" cy="171" r="7" fill="#ffaf99"/><circle cx="391" cy="208" r="7" fill="#84c8ff"/><circle cx="391" cy="245" r="7" fill="#dfb0ff"/>
+</g></svg>
