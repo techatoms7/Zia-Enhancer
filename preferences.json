@@ -265,13 +265,6 @@
   },
   {
     "type": "checkbox",
-    "label": "Tab close button zoom",
-    "property": "zfm.buttons",
-    "defaultValue": true,
-    "restart": false
-  },
-  {
-    "type": "checkbox",
     "label": "Press feedback",
     "property": "zfm.press",
     "defaultValue": true,
@@ -303,13 +296,6 @@
     "label": "Tab and tile hover size (tiles capped at 104%) in % (100–110)",
     "property": "zfm.tabZoom",
     "defaultValue": "103",
-    "restart": false
-  },
-  {
-    "type": "string",
-    "label": "Close button size in % (100–150)",
-    "property": "zfm.closeZoom",
-    "defaultValue": "120",
     "restart": false
   },
   {

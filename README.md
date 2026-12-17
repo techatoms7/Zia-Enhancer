@@ -1,6 +1,6 @@
 # Zia Enhancer
 
-Version **0.2.6** for [Zen Browser](https://zen-browser.app/) and [Zia](https://github.com/z1n-k/zia). Previously called Zen Fluid Motion. The repository has been renamed. The Sine mod ID and existing preference names stay the same for upgrades.
+Version **0.2.7** for [Zen Browser](https://zen-browser.app/) and [Zia](https://github.com/z1n-k/zia). Previously called Zen Fluid Motion. The repository has been renamed. The Sine mod ID and existing preference names stay the same for upgrades.
 
 Essentials and collapsed grid folders grow gently on hover and their icons fade into color. Selected Essentials and open folders retain their color. The open folder stays attached to its panel. The two hover switches are independent. Tab hover size controls tile growth (103% by default, capped at 104%). Icon hover size controls the icon separately. Tile transitions take 1.35 times the motion duration (270 ms by default) with no spring overshoot.
 
@@ -46,9 +46,9 @@ Opening a folder unfolds a connected full-width panel. Only one folder per row c
 
 ## Other motion
 
-Tab hover and press animate the background while the close button stays in place. Close button zoom affects only the lines of the X on current Zen builds.
+Tab hover and press animate the background while the close button stays in place. The X has no hover or press animation.
 
-Regular tabs, pins, Essentials, toolbar icons, navigation, folders, workspaces, close buttons, press feedback and spring easing have separate switches. System reduced motion covers both effects and grid expansion by default.
+Regular tabs, pins, Essentials, toolbar icons, navigation, folders, workspaces, press feedback and spring easing have separate switches. System reduced motion covers both effects and grid expansion by default.
 
 ## Verification
 

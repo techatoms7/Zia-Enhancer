@@ -176,17 +176,14 @@
 :root[zfm-motion~="spaces"]:not([zfm-drag]) :is(.zen-workspace-icon,.zen-workspace-button,.zen-workspace-indicator-icon):hover { scale: var(--zfm-zoom) !important; }
 :root[zfm-motion~="spaces"]:not([zfm-drag])[zfm-motion~="press"] :is(.zen-workspace-icon,.zen-workspace-button,.zen-workspace-indicator-icon):active { scale: var(--zfm-pressed) !important; }
 
-/* Zen draws the X with two lines. Only animate the ink. */
-:root#main-window[zfm-motion~="buttons"]:not([zfm-drag]) .tabbrowser-tab .tab-close-button {
-  scale: none !important;
-  &::before, &::after {
-    pointer-events: none !important;
-    transition: scale var(--zfm-speed) var(--zfm-curve) !important;
+/* Keep the tab X static, preserving Zen's line rotations and hover colors. */
+:root#main-window[zfm-options] #tabbrowser-tabs .tabbrowser-tab .tab-close-button {
+  &, &::before, &::after {
+    scale: none !important;
+    transition: none !important;
+    animation: none !important;
   }
-  &:hover::before, &:hover::after { scale: var(--zfm-closeZoom) !important; }
-}
-:root#main-window[zfm-motion~="buttons"][zfm-motion~="press"]:not([zfm-drag]) .tabbrowser-tab .tab-close-button:active {
-  &::before, &::after { scale: var(--zfm-pressed) !important; }
+  &::before, &::after { pointer-events: none !important; }
 }
 
 /* Essentials surface and folder appearance. Preserve custom images. */

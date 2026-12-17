@@ -37,13 +37,11 @@
     "navigation":true,
     "folders":true,
     "spaces":true,
-    "buttons":true,
     "press":true,
     "spring":true,
     "speed":[200,0,1000],
     "zoom":[110,100,150],
     "tabZoom":[103,100,110],
-    "closeZoom":[120,100,150],
     "pressed":[92,75,100],
     "travel":[2,0,8],
     "tilt":[25,0,90],
@@ -159,8 +157,8 @@
     c.quiet=c.reduce && reduced.matches;
     set(root,'arrow-time',c.quiet?'0ms':'180ms');
     root.setAttribute('zfm-motion', c.motion&&!c.quiet ?
-      ['tabs','pinned','essentials','tools','navigation','folders','spaces','buttons','press','menuMotion'].filter(k=>c[k]).join(' '):'');
-    for(const k of ['zoom','tabZoom','pressed','closeZoom']) set(root,k,c[k]/100);
+      ['tabs','pinned','essentials','tools','navigation','folders','spaces','press','menuMotion'].filter(k=>c[k]).join(' '):'');
+    for(const k of ['zoom','tabZoom','pressed']) set(root,k,c[k]/100);
     set(root,'speed',c.speed+'ms');
     set(root,'curve',c.spring?'cubic-bezier(.22,.88,.29,1.45)':'ease-out');
     set(root,'travel',px(c.travel));
