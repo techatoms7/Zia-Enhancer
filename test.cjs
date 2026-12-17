@@ -173,3 +173,13 @@ assert.match(group,/grid-template-rows: var\(--zfm-icon\) !important/);
 assert.equal((css.match(/%3Ccircle /g)||[]).length,3);
 assert.equal((css.match(/mask: var\(--zfm-rings\)/g)||[]).length,2);
 console.log('Passed: stable grid during hover and shared three-ring logo.');
+
+const tabMotion=css.split('\n').filter(line=>/zfm-motion~="(tabs|pinned)"/.test(line));
+assert.equal(tabMotion.length,6);
+for(const rule of tabMotion) assert.match(rule,/> \.tab-stack > \.tab-background \{/);
+const closeMotion=css.slice(css.indexOf('/* Zen draws the X'),css.indexOf('/* Essentials surface'));
+assert.match(closeMotion,/\.tab-close-button \{\s*scale: none !important/);
+assert.match(closeMotion,/&:hover::before, &:hover::after \{ scale: var\(--zfm-closeZoom\)/);
+assert.match(closeMotion,/:active \{\s*&::before, &::after \{ scale: var\(--zfm-pressed\)/);
+assert.doesNotMatch(css,/\.tab-close-button:(hover|active) \{\s*scale: var/);
+console.log('Passed: tab and close animations leave the native click target stationary.');

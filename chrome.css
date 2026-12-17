@@ -114,17 +114,18 @@
   &[collapsed] > .tab-group-container { visibility: hidden !important; pointer-events: none !important; }
 }
 
-:root[zfm-motion~="tabs"]:not([zfm-drag]) .tabbrowser-tab:not([pinned],[zen-essential],[closing]) > .tab-stack {
-  transition: scale var(--zfm-speed) var(--zfm-curve), translate var(--zfm-speed) var(--zfm-curve), rotate var(--zfm-speed) var(--zfm-curve) !important;
+/* Keep tab content and controls stationary throughout pointer down/up. */
+:root[zfm-motion~="tabs"]:not([zfm-drag]) .tabbrowser-tab:not([pinned],[zen-essential],[closing]) > .tab-stack > .tab-background {
+  transition: scale var(--zfm-speed) var(--zfm-curve), background-color var(--zfm-speed) ease, box-shadow var(--zfm-speed) ease !important;
 }
-:root[zfm-motion~="tabs"]:not([zfm-drag]) .tabbrowser-tab:not([pinned],[zen-essential],[closing]):hover > .tab-stack { scale: var(--zfm-tabZoom) !important; }
-:root[zfm-motion~="tabs"]:not([zfm-drag])[zfm-motion~="press"] .tabbrowser-tab:not([pinned],[zen-essential],[closing]):active > .tab-stack { scale: var(--zfm-pressed) !important; }
+:root[zfm-motion~="tabs"]:not([zfm-drag]) .tabbrowser-tab:not([pinned],[zen-essential],[closing]):hover > .tab-stack > .tab-background { scale: var(--zfm-tabZoom) !important; }
+:root[zfm-motion~="tabs"]:not([zfm-drag])[zfm-motion~="press"] .tabbrowser-tab:not([pinned],[zen-essential],[closing]):active > .tab-stack > .tab-background { scale: var(--zfm-pressed) !important; }
 
-:root[zfm-motion~="pinned"]:not([zfm-drag]) .tabbrowser-tab[pinned]:not([zen-essential],[closing]) > .tab-stack {
-  transition: scale var(--zfm-speed) var(--zfm-curve), translate var(--zfm-speed) var(--zfm-curve), rotate var(--zfm-speed) var(--zfm-curve) !important;
+:root[zfm-motion~="pinned"]:not([zfm-drag]) .tabbrowser-tab[pinned]:not([zen-essential],[closing]) > .tab-stack > .tab-background {
+  transition: scale var(--zfm-speed) var(--zfm-curve), background-color var(--zfm-speed) ease, box-shadow var(--zfm-speed) ease !important;
 }
-:root[zfm-motion~="pinned"]:not([zfm-drag]) .tabbrowser-tab[pinned]:not([zen-essential],[closing]):hover > .tab-stack { scale: var(--zfm-tabZoom) !important; }
-:root[zfm-motion~="pinned"]:not([zfm-drag])[zfm-motion~="press"] .tabbrowser-tab[pinned]:not([zen-essential],[closing]):active > .tab-stack { scale: var(--zfm-pressed) !important; }
+:root[zfm-motion~="pinned"]:not([zfm-drag]) .tabbrowser-tab[pinned]:not([zen-essential],[closing]):hover > .tab-stack > .tab-background { scale: var(--zfm-tabZoom) !important; }
+:root[zfm-motion~="pinned"]:not([zfm-drag])[zfm-motion~="press"] .tabbrowser-tab[pinned]:not([zen-essential],[closing]):active > .tab-stack > .tab-background { scale: var(--zfm-pressed) !important; }
 
 /* Keep the hit targets stationary. Only the Essential surface scales. */
 :root#main-window[zfm-motion]:not([zfm-drag]) {
@@ -175,12 +176,18 @@
 :root[zfm-motion~="spaces"]:not([zfm-drag]) :is(.zen-workspace-icon,.zen-workspace-button,.zen-workspace-indicator-icon):hover { scale: var(--zfm-zoom) !important; }
 :root[zfm-motion~="spaces"]:not([zfm-drag])[zfm-motion~="press"] :is(.zen-workspace-icon,.zen-workspace-button,.zen-workspace-indicator-icon):active { scale: var(--zfm-pressed) !important; }
 
-:root[zfm-motion~="buttons"]:not([zfm-drag]) .tab-close-button {
-  transition: scale var(--zfm-speed) var(--zfm-curve), translate var(--zfm-speed) var(--zfm-curve), rotate var(--zfm-speed) var(--zfm-curve) !important;
+/* Zen draws the X with two lines. Only animate the ink. */
+:root#main-window[zfm-motion~="buttons"]:not([zfm-drag]) .tabbrowser-tab .tab-close-button {
+  scale: none !important;
+  &::before, &::after {
+    pointer-events: none !important;
+    transition: scale var(--zfm-speed) var(--zfm-curve) !important;
+  }
+  &:hover::before, &:hover::after { scale: var(--zfm-closeZoom) !important; }
 }
-:root[zfm-motion~="buttons"]:not([zfm-drag]) .tab-close-button:hover { scale: var(--zfm-closeZoom) !important; }
-:root[zfm-motion~="buttons"]:not([zfm-drag])[zfm-motion~="press"] .tab-close-button:active { scale: var(--zfm-pressed) !important; }
-
+:root#main-window[zfm-motion~="buttons"][zfm-motion~="press"]:not([zfm-drag]) .tabbrowser-tab .tab-close-button:active {
+  &::before, &::after { scale: var(--zfm-pressed) !important; }
+}
 
 /* Essentials surface and folder appearance. Preserve custom images. */
 :root#main-window[zfm-options] {
